@@ -3,6 +3,7 @@ import {
   PlaneGeometry, SphereGeometry, SRGBColorSpace, TextureLoader, TorusGeometry, Vector3
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { addNameplate } from "./nameplate.js";
 
 const WALLS = {
   devices: { angle: 0, slugs: ["tamassak", "luqata", "majarat-noor", "tamakkan"] },
@@ -21,6 +22,8 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
   const wallFloor = new MeshStandardMaterial({ color: "#42212d", roughness: .61, metalness: .23 });
   const light = new MeshBasicMaterial({ color: "#ffc2a2" });
   const sign = new MeshStandardMaterial({ color: "#b67d7b", roughness: .5, metalness: .45 });
+  const brass = new MeshStandardMaterial({ color: "#b98454", metalness: .64, roughness: .33 });
+  const doorwayTrim = new MeshStandardMaterial({ color: "#28101f", metalness: .32, roughness: .56 });
   const loader = new TextureLoader();
 
   function object(parent, geometry, material, x, y, z) {
@@ -36,6 +39,8 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
 
   function screen(parent, slug, width, height, depth) {
     object(parent, new PlaneGeometry(width, height), glass, 0, 0, depth);
+    const preview = group(parent, 0, 0, depth + .004);
+    parent.userData.screen = { width, height, depth, preview };
     const poster = museum.querySelector('[href="#work/' + slug + '"]')?.dataset.surface;
     if (!poster) return;
     loader.load(poster, texture => {
@@ -44,7 +49,7 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
       const visibleWidth = Math.min(width * .99, height * imageRatio);
       const visibleHeight = visibleWidth / imageRatio;
       const material = new MeshBasicMaterial({ map: texture, toneMapped: false });
-      object(parent, new PlaneGeometry(visibleWidth, visibleHeight), material, 0, 0, depth + .004);
+      object(preview, new PlaneGeometry(visibleWidth, visibleHeight), material, 0, 0, 0);
       museum.dispatchEvent(new Event("museum:surface"));
     });
   }
@@ -76,7 +81,7 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
     rounded(body, 0, 0, .087, width - .067, height - .065, .035, .017, graphite);
     screen(body, slug, width - (tablet ? .2 : .13), height - .19, .111);
     if (tablet) box(body, 0, height / 2 - .046, .112, .035, .035, .009, glass);
-    else rounded(body, 0, height / 2 - .123, .122, .24, .061, .018, .008, graphite);
+    else rounded(body, 0, height / 2 - .05, .122, .24, .061, .018, .008, graphite);
     box(body, width / 2, .42, 0, .04, .23, .06, edge);
     rounded(parent, 0, .11, .24, width * .58, .13, .49, .06, steel);
     return body;
@@ -116,40 +121,86 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
     stroke(root, [vec(-16, .002, x), vec(16, .002, x)], "#64324a");
   }
 
+  const halfRoomWidth = 11.65;
+  const backOfRoom = -7.7;
+  const frontOfRoom = 8.7;
+  const roomDepth = frontOfRoom - backOfRoom;
+  const roomCenter = (frontOfRoom + backOfRoom) / 2;
+  const wallDepth = -6.1;
+  const doorway = group(root);
+  const doorHalfWidth = 2.24;
+  for (const side of [-1, 1]) {
+    rounded(doorway, side * doorHalfWidth, 1.55, 0, .26, 3.1, .40, .06, doorwayTrim);
+    rounded(doorway, side * (doorHalfWidth - .105), 1.55, .204, .035, 3.1, .022, .009, brass);
+  }
+  rounded(doorway, 0, 3.13, 0, doorHalfWidth * 2 + .26, .25, .4, .046, doorwayTrim);
+  rounded(doorway, 0, 3.02, .204, doorHalfWidth * 2, .035, .022, .009, brass);
+  box(root, 0, 6.88, roomCenter, halfRoomWidth * 2, .20, roomDepth, doorwayTrim);
+  box(root, 0, -.15, 27, 43, .28, 11, wallFloor);
+
+  function backdrop(parent, width) {
+    object(parent, new PlaneGeometry(width, 6.8), rose, 0, 3.4, wallDepth);
+    box(parent, 0, .15, -5.94, width - .10, .06, .105, light);
+    box(parent, 0, 5.6, -5.94, width - .10, .045, .105, light);
+    for (let x = -.5 * width + .5; x <= .5 * width - .5; x += 3.5) {
+      box(parent, x, 3.05, -5.95, .085, 6.1, .11, edge);
+    }
+  }
+
   const walls = new Map();
+  const roomPicks = [];
+  const displayGroups = [];
   for (const [key, { angle, slugs }] of Object.entries(WALLS)) {
     const wall = group(root);
     wall.rotation.y = angle;
-    const displays = group(wall, 0, 0, -4.25);
+    wall.userData.wall = { slug: key };
+    const roomBackdrop = group(wall);
+    const front = key === "devices";
+    if (front) wall.position.z = backOfRoom - wallDepth;
+    else wall.position.set(key === "galleries" ? halfRoomWidth + wallDepth : -halfRoomWidth - wallDepth, 0, roomCenter);
+    backdrop(roomBackdrop, front ? halfRoomWidth * 2 : roomDepth);
+    const wallTitle = museum.querySelector('.project-wall-picker [href="#work/' + key + '"]').textContent.trim();
+    const titleX = front ? 0 : 2.1;
+    const titleHeight = key === "galleries" ? 5.19 : 4.62;
+    addNameplate(group(roomBackdrop, titleX, titleHeight, -5.89), wallTitle, front ? 4.5 : 4.2, .64, brass, museum);
+    const displays = group(wall, key === "stands" ? -1.35 : 0, 0, -4.25);
+    roomPicks.push(roomBackdrop, displays);
+    displayGroups.push(displays);
     const fixtures = new Map();
     const positions = [];
-    box(wall, 0, 3.4, -6.1, 22, 6.8, .22, rose);
-    box(wall, 0, .15, -5.94, 21.9, .06, .105, light);
-    box(wall, 0, 5.6, -5.94, 21.9, .045, .105, light);
-    for (let x = -10.5; x <= 10.5; x += 3.5) {
-      box(wall, x, 3.05, -5.95, .085, 6.1, .11, edge);
-    }
     const spot = point("#ff87a5", 155, 24, vec(0, 5.8, .65), wall);
-    spot.intensity = key === "stands" ? 108 : 178;
+    const focusLight = key === "stands" ? 108 : 178;
+    spot.intensity = focusLight;
     const spacing = key === "devices" ? 4.48 : key === "galleries" ? 5.65 : 3.05;
     slugs.forEach((slug, i) => {
       const position = (i - (slugs.length - 1) / 2) * spacing * side;
       const base = group(displays, position, 0, 0);
       positions.push({ base, position });
-      const p = key === "stands" ? base : group(pedestal(base, 0, 0, key === "galleries" ? 1.85 : 1.47, .65), 0, .65, 0);
+      const radius = key === "galleries" ? 1.85 : 1.47;
+      const p = key === "stands" ? base : group(pedestal(base, 0, 0, radius, .65), 0, .65, 0);
       glow(base, 0, 1.8, -.42, 4.4, "#db386b", .48);
       let target;
       switch (slug) {
         case "tamassak": target = desktop(p, slug); break;
         case "luqata": target = mobile(p, slug, false); break;
         case "majarat-noor": target = mobile(p, slug, true); break;
-        case "tamakkan": closed(p); return;
+        case "tamakkan": closed(p); break;
         default: target = key === "galleries" ? board(p, slug) : plinthStand(p); break;
       }
-      fixtures.set(slug, { slug, object: target, radius: key === "galleries" ? 83 : 64 });
+      const label = museum.querySelector(slug === "tamakkan" ? ".exhibit-locked strong" : '[href="#work/' + slug + '"] strong');
+      if (key === "stands") {
+        addNameplate(group(target, 0, .27, .092), label.textContent.trim(), 1.42, .29, brass, museum);
+      } else {
+        const plate = group(p, 0, key === "galleries" ? .24 : .16, radius - .39);
+        plate.rotation.x = key === "galleries" ? -.38 : -.78;
+        addNameplate(plate, label.textContent.trim(), 2, key === "galleries" ? .45 : .39, brass, museum);
+      }
+      if (!target) return;
+      base.userData.fixture = { slug, object: target, stand: base };
+      fixtures.set(slug, base.userData.fixture);
     });
     walls.set(key, {
-      wall, fixtures, angle,
+      wall, displays, fixtures, spot, focusLight,
       layout(narrow) {
         for (const entry of positions) entry.base.position.x = entry.position * (narrow ? .76 : 1);
       }
@@ -157,9 +208,48 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
   }
 
   return {
+    displayGroups,
+
     show(key) {
-      for (const [name, state] of walls) state.wall.visible = name === key;
-      return walls.get(key) || walls.get("devices");
+      doorway.visible = !key;
+      for (const [name, state] of walls) {
+        state.spot.intensity = state.focusLight * (name === key ? .85 : .6);
+      }
+      return walls.get(key);
+    },
+
+    layout(narrow) {
+      for (const wall of walls.values()) wall.layout(narrow);
+    },
+
+    frameRoom(aspect) {
+      const halfFrustum = Math.max(.57, Math.min(1.07, .55 * aspect));
+      const distance = 7.3 + halfRoomWidth / halfFrustum;
+      const doorwayDepth = 2.85;
+      doorway.position.z = distance - doorwayDepth;
+      doorway.scale.x = halfFrustum * doorwayDepth / doorHalfWidth;
+      return { distance, fov: 2 * Math.atan(halfFrustum / aspect) * 180 / Math.PI };
+    },
+
+    constrainEye(position, aim, fov) {
+      const aisleEdge = halfRoomWidth - 3.35;
+      if (Math.abs(position.x) <= aisleEdge) return fov;
+      const factor = (Math.sign(position.x) * aisleEdge - aim.x) / (position.x - aim.x);
+      if (factor <= 0 || factor >= 1) return fov;
+      position.x = aim.x + (position.x - aim.x) * factor;
+      position.z = aim.z + (position.z - aim.z) * factor;
+      return Math.min(105, 2 * Math.atan(Math.tan(fov * Math.PI / 360) / factor) * 180 / Math.PI);
+    },
+
+    pick(ray) {
+      const hits = ray.intersectObjects(doorway.visible ? [doorway, ...roomPicks] : roomPicks, true);
+      let hit = hits.find(({ object }) => object.isMesh)?.object;
+      let fixture;
+      while (hit && hit !== root && !hit.userData.wall) {
+        fixture ??= hit.userData.fixture;
+        hit = hit.parent;
+      }
+      return hit?.userData.wall && { wall: hit.userData.wall, fixture };
     }
   };
 }

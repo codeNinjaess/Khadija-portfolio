@@ -34,9 +34,19 @@ def render_museum(page, linkedin, github):
     other = "ar" if page.en else "en"
     switch = page.url("" if page.en else "en/")
     lobby_name = t("المدخل", "Entrance")
-    index_items = "".join(f'<a href="#{slug}" data-route><strong>{copy(title)}</strong><span>{copy(line)}</span></a>'
-                          for slug, title, line in ROOMS)
-    entrances = "".join(f'<a class="door door-{slug}" href="#{slug}" data-route><span class="door-light" aria-hidden="true"></span><strong>{copy(title)}</strong></a>'
+    here = t("أنت هنا", "You’re here")
+    map_rooms = "".join(
+        f'<a class="map-room map-room-{slug}" href="#{slug}" title="{escape(t(*line))}" data-route>'
+        f'<span class="map-doorway" aria-hidden="true"></span><strong>{copy(title)}</strong>'
+        f'<span class="map-here" aria-hidden="true">{here}</span></a>'
+        for slug, title, line in ROOMS[:3]
+    )
+    map_shortcuts = "".join(
+        f'<a href="#{slug}" title="{escape(t(*line))}" data-route>'
+        f'<strong>{copy(title)}</strong><span class="map-here" aria-hidden="true">{here}</span></a>'
+        for slug, title, line in ROOMS[3:]
+    )
+    entrances = "".join(f'<a class="door door-{slug}" href="#{slug}" data-route><strong>{copy(title)}</strong></a>'
                         for slug, title, _ in ROOMS[:3])
 
     phase_tabs = "".join(f'<a href="#about/{i}" data-route>{copy(title)}</a>'
@@ -63,11 +73,17 @@ def render_museum(page, linkedin, github):
   <header class="museum-header">
     <a class="museum-brand" href="#lobby" data-route>{page.logo()}</a>
     <div class="museum-header-actions">
-      <button class="museum-back" type="button" data-back hidden>{t("العودة", "Back")}</button>
+      <a class="museum-back" href="#lobby" data-back data-route hidden>{t("العودة", "Back")}</a>
+      <a class="lobby-action" href="#experience" data-route>{t("الخبرة", "Experience")}</a>
+      <a class="lobby-action" href="#contact" data-route>{t("تواصل", "Contact")}</a>
       <details class="museum-map">
-        <summary><span class="map-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{t("خريطة المعرض", "Gallery map")}</summary>
-        <nav aria-label="{t("خريطة المعرض", "Gallery map")}">
-          <a href="#lobby" data-route><strong>{lobby_name}</strong></a>{index_items}
+        <summary><span class="map-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{t("خريطة المعرض", "Gallery map")}<span class="map-disclosure" aria-hidden="true"></span></summary>
+        <nav class="museum-directory" aria-label="{t("خريطة المعرض", "Gallery map")}">
+          <div class="map-galleries">{map_rooms}</div>
+          <a class="map-entrance" href="#lobby" data-route>
+            <strong>{lobby_name}</strong><span class="map-here" aria-hidden="true">{here}</span>
+          </a>
+          <div class="map-shortcuts">{map_shortcuts}</div>
         </nav>
       </details>
       <a class="museum-language" data-language href="{switch}" lang="{other}" hreflang="{other}" dir="auto">{"العربية" if page.en else "English"}</a>
@@ -82,11 +98,6 @@ def render_museum(page, linkedin, github):
         <p class="lobby-role">{t("مهندسة برمجيات · تطبيقات الذكاء الاصطناعي وتجربة المستخدم", "Software engineer · AI applications & user experience")}</p>
       </div>
       <nav class="lobby-doors" aria-label="{t("مداخل المعرض", "Gallery entrances")}">{entrances}</nav>
-      <div class="lobby-footer">
-        <span>{t("اختر جناحًا لاستكشافه", "Choose an exhibit to explore")}</span>
-        <a href="#experience" data-route>{t("الخبرة", "Experience")}</a>
-        <a href="#contact" data-route>{t("تواصل", "Contact")}</a>
-      </div>
     </section>
 {render_project_gallery(page)}
     <section id="about" class="museum-room" data-room="about" aria-labelledby="about-title">

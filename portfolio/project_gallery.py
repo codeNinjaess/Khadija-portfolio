@@ -93,21 +93,28 @@ def viewer(page, slug):
         if not files:
             continue
         label = copy(title)
-        options.append(f'<button type="button" data-open-resource="{key}">{label}</button>')
         if kind == "video":
             source = files[0]
             poster = source.with_name(source.stem + "-poster.webp")
             poster_attr = f' poster="{local_asset(page, poster)}"' if poster.is_file() else ""
             body = f'<video controls playsinline preload="none"{poster_attr} src="{local_asset(page, source)}" aria-label="{label}"></video>'
+            artwork = poster
         else:
             body = gallery(page, files, label)
+            artwork = files[0]
+        icon = f'<img src="{local_asset(page, artwork)}" alt="" loading="lazy" decoding="async">' if artwork.is_file() else ""
+        options.append(
+            f'<button class="screen-app" type="button" data-open-resource="{key}">'
+            f'<span class="screen-app-icon screen-app-{kind}" aria-hidden="true">{icon}</span>'
+            f'<span>{label}</span></button>'
+        )
         panes.append((key, label, body))
 
     if not panes:
         return ""
     multiple = len(panes) > 1
-    menu = f'<div class="screen-menu" data-resource-menu>{"".join(options)}</div>' if multiple else ""
-    back = f'\n  <button class="screen-back" type="button" data-resource-back>{t("العودة إلى الموارد", "Back to resources")}</button>' if multiple else ""
+    menu = f'<div class="screen-home" data-resource-menu>{"".join(options)}</div>' if multiple else ""
+    back = f'\n  <button class="screen-back" type="button" data-resource-back>{t("الشاشة الرئيسية", "Home screen")}</button>' if multiple else ""
     resources = "".join(f"""
 <section class="screen-resource" data-resource="{key}" aria-label="{label}">{back}
   <div class="screen-content">{body}</div>
@@ -134,9 +141,11 @@ def exhibit(page, wall, slug):
   <div class="project-caption">
     <p class="project-kind">{copy(kind)}</p>
     <h3 id="focus-{slug}" tabindex="-1">{copy(name)}</h3>
-    <p class="project-summary">{copy(summary)}</p>
-    <a class="project-case-link exhibit-wall-back" href="#work/{wall}" data-route>{t("العودة إلى الجدار", "Back to wall")}</a>{case_link}
+    <div class="project-description"><p class="project-summary">{copy(summary)}</p></div>
   </div>{media}
+  <nav class="project-actions" aria-label="{t("التنقل في المشروع", "Project navigation")}">
+    <a class="project-case-link exhibit-wall-back" href="#work/{wall}" data-route>{t("العودة إلى الجدار", "Back to wall")}</a>{case_link}
+  </nav>
 </article>"""
 
 
@@ -159,8 +168,11 @@ def wall_overview(page, wall, slugs):
 <a class="project-plaque" href="#work/{slug}" data-route{surface}>{thumbnail}<strong>{copy(EXHIBITS[slug][0])}</strong></a>""")
     return f"""
 <div class="project-overview" data-detail="{wall}" data-wall="{wall}" id="work/{wall}">
-  <nav class="project-wall" aria-label="{t("معروضات الجدار", "Wall exhibits")}">{"".join(panels)}
-  </nav>
+  <details class="project-list" open>
+    <summary>{t("تصفّح المشاريع", "Browse projects")}</summary>
+    <nav class="project-wall" aria-label="{t("معروضات الجدار", "Wall exhibits")}">{"".join(panels)}
+    </nav>
+  </details>
 </div>"""
 
 
@@ -176,8 +188,35 @@ def render_project_gallery(page):
 <section id="work" class="museum-room project-gallery" data-room="work" aria-labelledby="work-title">
   <div class="project-heading">
     <h2 id="work-title" class="museum-title projects-title" tabindex="-1">{t("المشاريع", "Projects")}</h2>
+    <a class="project-room-link" href="#work" data-route>{t("عرض الغرفة", "Room view")}</a>
     <nav class="project-wall-picker" aria-label="{t("جدران المتحف", "Museum walls")}">{nav}</nav>
   </div>
   <div class="project-showcase">{displays}
   </div>
+  <details class="camera-preview" data-camera-preview hidden>
+    <summary>{t("معاينة الكاميرا", "Camera preview")}</summary>
+    <div class="camera-preview-panel">
+      <label for="camera-distance">{t("المسافة", "Distance")} <output data-camera-value="distance" dir="ltr"></output>
+        <input id="camera-distance" type="range" data-camera-control="distance" min="55" max="150" step="1" value="100" dir="ltr">
+      </label>
+      <label for="camera-height">{t("ارتفاع العين", "Eye height")} <output data-camera-value="height" dir="ltr"></output>
+        <input id="camera-height" type="range" data-camera-control="height" min="1" max="10" step="0.05" value="1.65" dir="ltr">
+      </label>
+      <label for="camera-yaw">{t("زاوية الجانب", "Side angle")} <output data-camera-value="yaw" dir="ltr"></output>
+        <input id="camera-yaw" type="range" data-camera-control="yaw" min="-40" max="40" step="1" value="0" dir="ltr">
+      </label>
+      <label for="camera-tilt">{t("ميل النظر", "Look up / down")} <output data-camera-value="tilt" dir="ltr"></output>
+        <input id="camera-tilt" type="range" data-camera-control="tilt" min="-12" max="12" step="1" value="0" dir="ltr">
+      </label>
+      <div class="camera-preview-actions">
+        <button type="button" data-eye-level>{t("مستوى العين", "Eye level")}</button>
+        <button type="button" data-camera-reset>{t("إعادة الضبط", "Reset")}</button>
+        <button type="button" data-camera-copy
+          data-copied="{t("تم نسخ الإعدادات", "Settings copied")}"
+          data-select="{t("انسخ الإعدادات من الحقل", "Copy the settings from the field")}">{t("نسخ الإعدادات", "Copy settings")}</button>
+      </div>
+      <input type="text" data-camera-share aria-label="{t("إعدادات الكاميرا", "Camera settings")}" dir="ltr" readonly hidden>
+      <p data-camera-status role="status"></p>
+    </div>
+  </details>
 </section>"""

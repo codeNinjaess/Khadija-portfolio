@@ -20,6 +20,14 @@
 
   for (const carousel of gallery.querySelectorAll("[data-carousel]")) showSlide(carousel, 0);
 
+  function returnHome(panel) {
+    panel.querySelector("video")?.pause();
+    panel.hidden = true;
+    const menu = panel.closest("[data-device]").querySelector("[data-resource-menu]");
+    menu.hidden = false;
+    return menu.querySelector('[data-open-resource="' + panel.dataset.resource + '"]');
+  }
+
   gallery.addEventListener("click", event => {
     const action = event.target.closest("button");
     if (!action) return;
@@ -34,13 +42,7 @@
       panel.hidden = false;
       panel.querySelector("[data-resource-back]").focus({ preventScroll: true });
     } else if (action.hasAttribute("data-resource-back")) {
-      const panel = action.closest("[data-resource]");
-      panel.querySelector("video")?.pause();
-      panel.hidden = true;
-      const menu = device.querySelector("[data-resource-menu]");
-      menu.hidden = false;
-      [...menu.querySelectorAll("button")].find(button => button.dataset.openResource === panel.dataset.resource)
-        ?.focus({ preventScroll: true });
+      returnHome(action.closest("[data-resource]"))?.focus({ preventScroll: true });
     } else if (action.hasAttribute("data-slide-step")) {
       const carousel = action.closest("[data-carousel]");
       showSlide(carousel, Number(carousel.dataset.activeSlide) + Number(action.dataset.slideStep));
@@ -50,7 +52,10 @@
   gallery.closest("[data-museum]").addEventListener("museum:state", ({ detail }) => {
     for (const exhibit of gallery.querySelectorAll("[data-exhibit]")) {
       if (detail.room !== "work" || detail.item !== exhibit.dataset.detail) {
-        for (const video of exhibit.querySelectorAll("video")) video.pause();
+        const menu = exhibit.querySelector("[data-resource-menu]");
+        const openApp = menu?.hidden && exhibit.querySelector("[data-resource]:not([hidden])");
+        if (openApp) returnHome(openApp);
+        else for (const video of exhibit.querySelectorAll("video")) video.pause();
       }
     }
   });
