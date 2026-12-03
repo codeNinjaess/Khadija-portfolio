@@ -1,7 +1,7 @@
 import {
-  ACESFilmicToneMapping, AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture,
+  ACESFilmicToneMapping, AdditiveBlending, Box3, BoxGeometry, BufferGeometry, CanvasTexture,
   CatmullRomCurve3, Color, CylinderGeometry, Fog, Group, HemisphereLight,
-  IcosahedronGeometry, Line, LineBasicMaterial, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  Line, LineBasicMaterial, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   OctahedronGeometry, PerspectiveCamera, Plane, PointLight, Raycaster, Scene, Sprite,
   SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector2, Vector3, WebGLRenderer
 } from "three";
@@ -9,6 +9,7 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { addNameplate } from "./nameplate.js";
 import { applyProjectShot, createCameraPreview, projectCameraDefaults } from "./project-camera.js";
 import { createProjectWalls } from "./project-walls.js";
+import { addDisplayFace } from "./room-displays.js";
 
 const museum = document.querySelector("[data-museum]");
 const canvas = museum?.querySelector("canvas");
@@ -43,7 +44,6 @@ function startScene() {
     wall: metal("#3e192a", { metalness: .25 }),
     column: metal("#5b2439"),
     frame: metal("#91485b"),
-    facet: metal("#7d253e", { metalness: .26, roughness: .42, flatShading: true }),
     warm: metal("#e9a183", { metalness: .4 }),
     black: metal("#21131e", { metalness: .21 }),
     ivory: emit("#ffd6b7"),
@@ -159,14 +159,13 @@ function startScene() {
 
   const roots = {};
   const clicks = {};
-  const art = {};
   function stage(name) {
     roots[name] = group(scene);
     clicks[name] = [];
     return roots[name];
   }
-  function hit(name, slug, object, radius = 48) {
-    clicks[name].push({ slug, object, radius });
+  function hit(name, slug, object) {
+    clicks[name].push({ slug, object });
     return object;
   }
 
@@ -241,41 +240,42 @@ function startScene() {
 
   const exhibition = createProjectWalls(stage("work"), museum, side, { group, box, pedestal, point, glow, stroke });
 
-  const bench = stage("about");
-  pedestal(bench, 0, -.48, 4.85, .53);
-  for (let i = 0; i < 4; i++) {
-    const holder = hit("about", String(i + 1), group(bench, (i - 1.5) * 2.28, .54, i === 1 || i === 2 ? -.64 : -.1), 57);
-    box(holder, 0, .12, 0, 1.87, .24, 1.67, mat.column);
-    box(holder, 0, .252, .85, 1.77, .025, .02, mat.gold);
-    glow(holder, 0, .91, -.17, 3.1, "#e6536f", .57);
-    if (i === 0) {
-      for (let sheet = 0; sheet < 4; sheet++) {
-        const paper = box(holder, .05 * sheet, .42 + .08 * sheet, 0, 1.31, .047, 1.22, sheet === 3 ? mat.warm : mat.frame);
-        paper.rotation.y = .15 * sheet;
-      }
-      for (let line = 0; line < 3; line++) box(holder, -.11, .695, -.21 + .19 * line, .62, .012, .025, mat.column);
-    } else if (i === 1) {
-      const screen = group(holder, 0, .96, -.04);
-      screen.rotation.x = -.17;
-      box(screen, 0, 0, 0, 1.59, 1.02, .12, mat.warm);
-      box(screen, 0, 0, .077, 1.44, .88, .045, mat.black);
-      box(screen, -.45, -.05, .112, .36, .57, .02, mat.facet);
-      for (let line = 0; line < 4; line++) box(screen, .18, .23 - .15 * line, .63, .019, .04, mat.gold);
-    } else if (i === 2) {
-      const gem = mesh(new OctahedronGeometry(.62), mat.facet, holder, 0, 1.04);
-      gem.rotation.set(.4, .26, .7);
-      const ring = circle(holder, 0, .85, 0, .77, .021, mat.ivory);
-      ring.rotation.x = .9;
-    } else {
-      for (let ring = 0; ring < 3; ring++) {
-        const halo = circle(holder, 0, 1.05, ring * .13, .62 - ring * .11, .021, ring === 2 ? mat.ivory : mat.gold);
-        halo.rotation.y = -.28;
-      }
-      mesh(new IcosahedronGeometry(.19, 1), mat.coral, holder, 0, 1.05, .49);
-    }
+  const roomDisplays = {};
+  const displayBrass = metal("#b98454", { metalness: .64, roughness: .33 });
+  const displayWood = metal("#552238", { metalness: .28, roughness: .45 });
+
+  function furnish(name, titlePosition, titleWidth, fillPosition) {
+    const root = stage(name);
+    const slot = museum.querySelector('[data-room="' + name + '"] .room-stage');
+    const title = museum.querySelector('.museum-directory [href="#' + name + '"] strong');
+    const sign = group(root, ...titlePosition);
+    addNameplate(sign, title.textContent.trim(), titleWidth, .48, displayBrass, museum);
+    point("#ffc6a2", 68, 14, V(...fillPosition), root);
+    roomDisplays[name] = { slot, data: JSON.parse(slot.dataset.displays), frames: [...sign.children] };
+    return root;
   }
 
-  const tree = stage("knowledge");
+  function display(name, parent, index, width, height, light = false) {
+    const room = roomDisplays[name];
+    const frame = bevel(parent, 0, 0, 0, width + .12, height + .12, .15, .04, displayBrass);
+    const face = addDisplayFace(parent, museum, room.data[index], width, height, .077, light);
+    room.frames.push(frame);
+    return face;
+  }
+
+  const bench = furnish("about", [0, 2.85, -.84], 3.25, [-2.7, 4.6, 4.1]);
+  pedestal(bench, 0, -.48, 4.85, .53);
+  for (const x of [-1.31, 1.31]) box(bench, x, 1.66, -.92, .065, 2.19, .065, displayWood);
+  for (let i = 0; i < 4; i++) {
+    const holder = hit("about", String(i + 1), group(bench, (i - 1.5) * 2.28, .54, i === 1 || i === 2 ? -.64 : -.1));
+    const base = box(holder, 0, .12, 0, 1.87, .24, 1.67, mat.column);
+    box(holder, 0, .252, .85, 1.77, .025, .02, mat.gold);
+    const board = group(holder, 0, 1.03, .04);
+    box(board, 0, -.81, -.09, .11, .38, .11, displayWood);
+    holder.userData.surfaces = [display("about", board, i, 1.74, 1.48, true), base];
+  }
+
+  const tree = furnish("knowledge", [0, .91, -.03], 3.45, [-1.7, 5.9, 4.4]);
   pedestal(tree, 0, -.74, 2.34, .52);
   tube(tree, [V(0, .48, -.52), V(-.45, 1.35, -.52), V(-.22, 2.15, -.65), V(.18, 2.85, -.63), V(.08, 3.68, -.62)], .13, mat.frame);
   tube(tree, [V(.26, .52, -.5), V(.1, 1.35, -.58), V(-.16, 2.13, -.62), V(.04, 2.93, -.58)], .055, mat.coral);
@@ -284,50 +284,60 @@ function startScene() {
     ["engineering", V(.15, 5.0, -.42)],
     ["research", V(3.1, 3.26, .13)]
   ];
-  for (const [key, tip] of branches) {
+  for (const [i, [key, tip]] of branches.entries()) {
     const fork = V(tip.x * .52, tip.y - .45, tip.z - .27);
     tube(tree, [V(.03, key === "engineering" ? 2.87 : 2.12, -.57), fork, tip], .071, mat.warm);
-    const jewel = hit("knowledge", key, group(tree, tip.x, tip.y, tip.z), 63);
-    mesh(new IcosahedronGeometry(.39, 0), mat.facet, jewel);
-    circle(jewel, 0, 0, 0, .63, .016, mat.ivory).rotation.y = .29;
-    glow(jewel, 0, 0, -.28, 3.8, "#f95180", .65);
+    const mount = hit("knowledge", key, group(tree, tip.x, tip.y, tip.z));
+    mount.userData.surfaces = [display("knowledge", mount, i, 2.08, 1.28)];
+    glow(tree, tip.x, tip.y, tip.z - .35, 3.3, "#f95180", .35);
     for (let i = 0; i < 4; i++) {
       const sign = i % 2 ? -1 : 1;
-      const leaf = tip.clone().add(V(sign * (.53 + .13 * i), .42 + .21 * i, (i - 1.5) * .24));
-      tube(tree, [fork, tip.clone().lerp(leaf, .65), leaf], .018, i % 2 ? mat.dim : mat.gold, 12);
-      mesh(new OctahedronGeometry(.105 + .025 * i), i % 2 ? mat.coral : mat.ivory, tree, leaf.x, leaf.y, leaf.z);
+      const leaf = tip.clone().add(V(sign * (.53 + .13 * i), .42 + .21 * i, -.55 + (i - 1.5) * .16));
+      const stem = tip.clone().lerp(leaf, .65);
+      tube(tree, [fork, stem, leaf], .018, i % 2 ? mat.dim : mat.gold, 12);
+      const ornament = mesh(new OctahedronGeometry(.105 + .025 * i), i % 2 ? mat.coral : mat.ivory, tree, leaf.x, leaf.y, leaf.z);
+      roomDisplays.knowledge.frames.push(ornament);
     }
   }
   for (let i = -2; i <= 2; i++) {
     tube(tree, [V(-.15, .82, -.48), V(i * .46, .57, -.33), V(i * .74, .54, .29)], .027, mat.gold, 13);
   }
-  glow(tree, 0, 3.2, -1.23, 9, "#ba335f", .54);
 
-  const archive = stage("experience");
+  const archive = furnish("experience", [0, 3.65, -.53], 2.9, [-2.7, 4.9, 3.8]);
   pedestal(archive, 0, -.65, 3);
+  for (const x of [-1.26, 1.26]) box(archive, x, 2.08, -.62, .067, 3.03, .13, displayWood);
   for (let i = 0; i < 5; i++) {
-    const shelf = group(archive, (i - 2) * 1.15, 1.65 + (i % 3) * .31, -.3 - Math.abs(i - 2) * .19);
-    shelf.rotation.y = (i - 2) * -.13;
-    box(shelf, 0, 0, 0, .91, 2.08, .31, mat.column);
-    box(shelf, 0, 0, .18, .77, 1.87, .06, mat.black);
-    box(shelf, 0, .61, .218, .48, .055, .012, mat.ivory);
-    for (let n = 0; n < 5; n++) box(shelf, -.06, .29 - n * .17, .217, (n % 2 ? .42 : .57), .023, .02, mat.gold);
+    const x = (i - 2) * 1.15 * side;
+    const shelf = group(archive, x, 1.65 + (i % 3) * .31, -.3 - Math.abs(i - 2) * .19);
+    shelf.rotation.y = (i - 2) * -.033 * side;
+    box(shelf, 0, 0, 0, .99, 2.08, .31, displayWood);
+    const sheet = group(shelf, 0, 0, .15);
+    display("experience", sheet, i, .87, 1.92, true);
+    box(archive, x, .84, shelf.position.z, .15, 1.05, .15, mat.column);
   }
-  glow(archive, 0, 2.6, -1.6, 8, "#f24c74", .63);
+  glow(archive, 0, 2.6, -1.6, 8, "#f24c74", .34);
 
-  const contact = stage("contact");
+  const contact = furnish("contact", [0, 4.54, -.58], 2.42, [-2.9, 5.1, 3.8]);
   pedestal(contact, 0, -.6, 2.9, .62);
   const sculpture = group(contact, 0, 2.5, -.45);
-  art.contact = sculpture;
   circle(sculpture, -.63, 0, 0, 1.29, .056, mat.ivory).rotation.set(.1, -.31, .34);
   circle(sculpture, .62, 0, .05, 1.29, .063, mat.coral).rotation.set(-.28, .57, -.28);
   circle(sculpture, 0, 0, -.14, 1.92, .015, mat.gold);
-  glow(sculpture, 0, 0, -.52, 8, "#e84873", .75);
+  glow(sculpture, 0, 0, -.52, 8, "#e84873", .46);
+  const banner = group(contact, 0, 2.36, .69);
+  display("contact", banner, 0, 3.62, 1.57, true);
+  for (const x of [-1.51, 1.51]) {
+    box(contact, x, 1.14, .61, .072, 1.05, .1, displayWood);
+    box(contact, x * .66, 2.51, -.66, .06, 3.88, .08, displayWood);
+  }
+
 
   const position = V(0, 4, 17);
   const aim = V(0, 2.8, -.4);
   const view = { position: position.clone(), aim: aim.clone(), shift: 0, center: new Vector2(), fov: camera.fov, goalFov: camera.fov };
   const projectCenter = new Vector2();
+  const roomBounds = new Box3();
+  const exhibitBounds = new Box3();
   const screenMatrix = new Matrix4();
   const screenCorner = new Matrix4();
   const framingCamera = camera.clone();
@@ -359,6 +369,11 @@ function startScene() {
   const projected = V();
   const pointer = new Vector2();
   const ray = new Raycaster();
+  const roomResize = new ResizeObserver(() => {
+    if (!roomDisplays[state?.room] || !sceneAvailable || !fieldWidth) return;
+    adjustCamera(true);
+    resume();
+  });
   const cameraPreview = createCameraPreview(museum, () => {
     adjustCamera(true);
     resume();
@@ -709,13 +724,42 @@ function startScene() {
     }
   }
 
+  function frameRoomDisplay() {
+    const { slot, frames } = roomDisplays[state.room];
+    const width = slot.offsetWidth;
+    const height = slot.offsetHeight;
+    view.goalShift = 0;
+    if (!width || !height || !fieldHeight) return;
+    museum.style.setProperty("--room-scene-end", slot.offsetTop + height + "px");
+
+    const target = state.focused && clicks[state.room].find(pick => pick.slug === state.item);
+    roomBounds.makeEmpty();
+    if (target) {
+      roomBounds.setFromObject(target.object);
+      roomBounds.expandByVector(V(.78, state.room === "about" ? .35 : .74, .12));
+    } else {
+      for (const frame of frames) roomBounds.union(exhibitBounds.setFromObject(frame));
+      roomBounds.min.y = .45;
+    }
+
+    // Use a straight-on shot and fit the display inside the space beside the controls.
+    const tangent = Math.tan(Math.PI / 9);
+    const horizontal = tangent * width / height;
+    const center = roomBounds.getCenter(world);
+    const span = roomBounds.getSize(boxCorner);
+    const distance = Math.max(span.x / (2 * horizontal * .89), span.y / (2 * tangent * .92));
+    position.set(center.x, center.y, Math.max(4.55, roomBounds.max.z + distance));
+    aim.set(center.x, center.y, center.z);
+    projectCenter.set(2 * (slot.offsetLeft + width / 2) / fieldWidth - 1,
+      1 - 2 * (slot.offsetTop + height / 2) / fieldHeight);
+    view.goalFov = 2 * Math.atan(tangent * fieldHeight / height) * 180 / Math.PI;
+  }
+
   function adjustCamera(immediate = false) {
     if (!state) return;
     projectCenter.set(0, 0);
     view.goalFov = 40;
-    const desktop = innerWidth >= 800;
     const aspect = fieldHeight ? fieldWidth / fieldHeight : 1.6;
-    const portrait = aspect < 1;
     if (state.room === "work") exhibition.layout(aspect < .82);
     if (state.room === "lobby") {
       frameLobby(aspect);
@@ -757,14 +801,7 @@ function startScene() {
       if (state.wall === "galleries" && descriptionMount && fieldWidth && fieldHeight) fitPrototypeStand(fixture.stand);
       if (state.wall !== "devices") view.goalFov = exhibition.constrainEye(position, aim, view.goalFov);
     } else {
-      const selected = clicks[state.room].find(pick => pick.slug === state.item);
-      const focus = selected && state.focused;
-      const x = focus ? selected.object.getWorldPosition(world).x : 0;
-      const y = focus ? Math.max(1.75, world.y) : (state.room === "knowledge" ? 2.92 : 1.95);
-      const dist = focus ? (portrait ? 9.3 : 8.65) : (portrait ? 14.2 : 12.5);
-      position.set(x + pointerX * .39, y + 1.65, dist);
-      aim.set(x + pointerX * .23, y, -.45);
-      view.goalShift = desktop ? -side * Math.min(10.2, 8.4 + fieldWidth / 750) : 0;
+      frameRoomDisplay();
     }
     if (descriptionMount && fieldWidth && fieldHeight) frameDescription();
     if (immediate) {
@@ -814,11 +851,10 @@ function startScene() {
         leaf.rotation.y += (angle - leaf.rotation.y) * (force || motion.matches ? 1 : .18);
       }
     }
-    art.contact.rotation.y = t * .16;
+    sculpture.rotation.y = t * .16;
     for (const pick of clicks.knowledge) {
       const emph = state.room === "knowledge" && state.item === pick.slug;
-      pick.object.rotation.y = t * .23 * (emph ? 1.5 : .7);
-      pick.object.scale.setScalar(emph ? 1.14 : 1);
+      pick.object.scale.setScalar(emph ? 1.06 : 1);
     }
     for (const pick of clicks.about) {
       const emph = state.room === "about" && state.item === pick.slug;
@@ -854,10 +890,11 @@ function startScene() {
 
   function present(detail) {
     const changed = detail.room !== previousRoom;
+    const previousSlot = roomDisplays[previousRoom]?.slot;
     state = detail;
     opening = undefined;
     shell.visible = state.room !== "work";
-    scene.fog.near = state.room === "work" ? 27 : 16;
+    scene.fog.near = state.room === "work" ? 27 : state.room === "lobby" ? 16 : 21;
     scene.fog.far = state.room === "work" ? 75 : 49;
     if (state.room === "work") currentWall = exhibition.show(state.wall);
     const fixture = state.room === "work" && state.exhibit ? currentWall.fixtures.get(state.item)?.object : undefined;
@@ -865,6 +902,11 @@ function startScene() {
     mountDescription(fixture);
     cameraPreview?.select(sceneAvailable && fixture ? state.item : undefined);
     for (const [name, root] of Object.entries(roots)) root.visible = state.room === name;
+    if (changed) {
+      if (previousSlot) roomResize.unobserve(previousSlot);
+      const nextSlot = roomDisplays[state.room]?.slot;
+      if (nextSlot) roomResize.observe(nextSlot);
+    }
     if (changed && previousRoom && !motion.matches) {
       canvas.getAnimations().forEach(animation => animation.cancel());
       canvas.animate([{ opacity: .34 }, { opacity: 1 }], { duration: 460, easing: "ease-out" });
@@ -912,9 +954,9 @@ function startScene() {
   function pick(event) {
     if (!state || !fieldWidth || transition) return null;
     const box = canvas.getBoundingClientRect();
+    pointer.set(2 * (event.clientX - box.left) / box.width - 1, 1 - 2 * (event.clientY - box.top) / box.height);
+    ray.setFromCamera(pointer, camera);
     if (state.room === "work" || state.room === "lobby") {
-      pointer.set(2 * (event.clientX - box.left) / box.width - 1, 1 - 2 * (event.clientY - box.top) / box.height);
-      ray.setFromCamera(pointer, camera);
       if (state.room === "lobby") {
         let door = ray.intersectObjects(foyerDoors, true)[0]?.object;
         while (door && door !== lobby && !door.userData.entrance) door = door.parent;
@@ -925,23 +967,12 @@ function startScene() {
       if (hit.wall.slug !== state.wall) return hit.wall;
       return hit.fixture?.slug === state.item ? null : hit.fixture;
     }
-    let result = null;
-    let nearest = Infinity;
-    for (const item of clicks[state.room]) {
-      item.object.getWorldPosition(projected).project(camera);
-      const x = box.left + (projected.x + 1) * box.width / 2;
-      const y = box.top + (1 - projected.y) * box.height / 2;
-      const distance = Math.hypot(event.clientX - x, event.clientY - y);
-      if (distance < item.radius && distance < nearest) {
-        result = item;
-        nearest = distance;
-      }
-    }
-    return result;
+    return clicks[state.room].find(item => ray.intersectObjects(item.object.userData.surfaces, false).length);
   }
 
   canvas.addEventListener("pointermove", event => {
-    if (!transition && !motion.matches && event.pointerType === "mouse" && !(state?.room === "work" && currentWall)) {
+    if (!transition && !motion.matches && event.pointerType === "mouse" &&
+        (state?.room === "lobby" || (state?.room === "work" && !currentWall))) {
       const rect = canvas.getBoundingClientRect();
       pointerX = (event.clientX - rect.left) / rect.width * 2 - 1;
       adjustCamera();

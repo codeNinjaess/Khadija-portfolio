@@ -116,7 +116,7 @@ class Page:
                          (f'<a class="text-link" href="{url}">{self.t("عن الفعالية", "Event details") if "hackathon" in url else self.t("عن البرنامج", "Program details")}<span class="sr-only"> · {self.copy(name)}</span></a>' if url else "") +
                          '</li>' for name, summary, url in RECOGNITION)
         return f"""
-<section id="experience" class="section experience">
+<section class="section experience">
   <div class="wrap">
     <div class="section-title"><h2>{self.t("الخبرة", "Experience")}</h2></div>
     <div class="jobs">{jobs}</div>

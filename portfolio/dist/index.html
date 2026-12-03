@@ -298,10 +298,13 @@
 </section>
     <section id="about" class="museum-room" data-room="about" aria-labelledby="about-title">
       <div class="museum-panel">
-        <p class="museum-kicker">طاولة العمل</p>
-        <h2 id="about-title" class="museum-title" tabindex="-1">كيف أعمل؟</h2>
-        <p class="room-intro">أربع مراحل من دورة تطوير البرمجيات، مع مثال من عملي في كل مرحلة.</p>
-        <nav class="exhibit-choices step-choices" aria-label="مراحل التطوير"><a href="#about/1" data-route>المتطلبات</a><a href="#about/2" data-route>التصميم</a><a href="#about/3" data-route>التطوير</a><a href="#about/4" data-route>الاختبار</a></nav>
+        <div class="room-heading">
+          <p class="museum-kicker">طاولة العمل</p>
+          <h2 id="about-title" class="museum-title" tabindex="-1">كيف أعمل؟</h2>
+          <nav class="exhibit-choices step-choices" aria-label="مراحل التطوير"><a href="#about/1" data-route>المتطلبات</a><a href="#about/2" data-route>التصميم</a><a href="#about/3" data-route>التطوير</a><a href="#about/4" data-route>الاختبار</a></nav>
+        </div>
+        <div class="room-details">
+          <p class="room-intro">أربع مراحل من دورة تطوير البرمجيات، مع مثال من عملي في كل مرحلة.</p>
 
 <div class="exhibit-detail" data-detail="1" id="about/1">
   <h3>المتطلبات</h3>
@@ -323,14 +326,19 @@
   <p>في نسيج، جرّبت إصدارات محدّثة من البرمجيات ضمن تقييمات المنتجات، ودوّنت ملاحظات للفريق.</p>
   <a class="museum-cta" href="#experience" data-route>تعرّف على خبرتي في نسيج</a>
 </div>
+        </div>
       </div>
+      <div class="room-stage" aria-hidden="true" data-displays="[{&quot;title&quot;: &quot;المتطلبات&quot;, &quot;lines&quot;: [&quot;بئر عثمان&quot;, &quot;بحث تاريخي · مقارنة الأدوات · مسودة المتطلبات&quot;]}, {&quot;title&quot;: &quot;التصميم&quot;, &quot;lines&quot;: [&quot;رِواء عثمان&quot;, &quot;نماذج صفحات الموقع في Figma&quot;]}, {&quot;title&quot;: &quot;التطوير&quot;, &quot;lines&quot;: [&quot;مجرة نور&quot;, &quot;لعبة تعليمية باستخدام Unity وC#&quot;], &quot;image&quot;: &quot;assets/projects/majarat-noor/part-1-poster.webp&quot;}, {&quot;title&quot;: &quot;الاختبار&quot;, &quot;lines&quot;: [&quot;تقييم المنتجات&quot;, &quot;تجربة الإصدارات وتوثيق الملاحظات&quot;]}]"></div>
     </section>
     <section id="knowledge" class="museum-room" data-room="knowledge" aria-labelledby="knowledge-title">
       <div class="museum-panel">
-        <p class="museum-kicker">شجرة المعرفة</p>
-        <h2 id="knowledge-title" class="museum-title" tabindex="-1">المعرفة والأدوات</h2>
-        <p class="room-intro">اقترب من أي فرع لترى أين أستخدم أدواته.</p>
-        <nav class="exhibit-choices branch-choices" aria-label="فروع شجرة المعرفة"><a href="#knowledge/design" data-route>التصميم</a><a href="#knowledge/engineering" data-route>هندسة البرمجيات</a><a href="#knowledge/research" data-route>الذكاء الاصطناعي والبحث</a></nav>
+        <div class="room-heading">
+          <p class="museum-kicker">شجرة المعرفة</p>
+          <h2 id="knowledge-title" class="museum-title" tabindex="-1">المعرفة والأدوات</h2>
+          <nav class="exhibit-choices branch-choices" aria-label="فروع شجرة المعرفة"><a href="#knowledge/design" data-route>التصميم</a><a href="#knowledge/engineering" data-route>هندسة البرمجيات</a><a href="#knowledge/research" data-route>الذكاء الاصطناعي والبحث</a></nav>
+        </div>
+        <div class="room-details">
+          <p class="room-intro">اقترب من أي فرع لترى أين أستخدم أدواته.</p>
 
 <div class="exhibit-detail" data-detail="design" id="knowledge/design">
   <h3>التصميم</h3>
@@ -350,18 +358,23 @@
   <ul class="museum-tools"><li lang="en" dir="ltr">OCR</li><li lang="en" dir="ltr">LLMs</li><li lang="en" dir="ltr">Prompt engineering</li></ul>
   <a class="museum-cta" href="#experience" data-route>الخبرة والبحث</a>
 </div>
-        <details class="museum-drawer"><summary>ما أتعلمه</summary>
-          <p>أكملت دورات في مهارات الوكلاء، وتصميم الأنظمة باستخدام <bdi lang="en" dir="ltr">LangChain</bdi>، وهندسة الأوامر.</p>
-          <p>أستكشف التوليد المعزَّز بالاسترجاع وبروتوكول سياق النموذج، وأواصل برنامج الذكاء الاصطناعي في أكاديمية كاوست.</p>
-        </details>
+          <details class="museum-drawer"><summary>ما أتعلمه</summary>
+            <p>أكملت دورات في مهارات الوكلاء، وتصميم الأنظمة باستخدام <bdi lang="en" dir="ltr">LangChain</bdi>، وهندسة الأوامر.</p>
+            <p>أستكشف التوليد المعزَّز بالاسترجاع وبروتوكول سياق النموذج، وأواصل برنامج الذكاء الاصطناعي في أكاديمية كاوست.</p>
+          </details>
+        </div>
       </div>
+      <div class="room-stage" aria-hidden="true" data-displays="[{&quot;title&quot;: &quot;التصميم&quot;, &quot;lines&quot;: [&quot;نماذج رِواء عثمان&quot;, &quot;Figma · UX · User research&quot;]}, {&quot;title&quot;: &quot;هندسة البرمجيات&quot;, &quot;lines&quot;: [&quot;لعبة مجرة نور التعليمية&quot;, &quot;Unity · C# · Flutter · Python&quot;]}, {&quot;title&quot;: &quot;الذكاء الاصطناعي والبحث&quot;, &quot;lines&quot;: [&quot;تقييم التعرّف الضوئي متعدد اللغات&quot;, &quot;OCR · LLMs · Prompt engineering&quot;]}]"></div>
     </section>
-    <section class="museum-room museum-archive" data-room="experience" aria-labelledby="experience-title">
+    <section id="experience" class="museum-room museum-archive" data-room="experience" aria-labelledby="experience-title">
       <div class="museum-panel">
-        <p class="museum-kicker">الأرشيف</p>
-        <h2 id="experience-title" class="museum-title" tabindex="-1">الخبرة</h2>
+        <div class="room-heading">
+          <p class="museum-kicker">الأرشيف</p>
+          <h2 id="experience-title" class="museum-title" tabindex="-1">الخبرة</h2>
+        </div>
+        <div class="room-details">
 
-<section id="experience" class="section experience">
+<section class="section experience">
   <div class="wrap">
     <div class="section-title"><h2>الخبرة</h2></div>
     <div class="jobs">
@@ -382,21 +395,28 @@
     <div class="recognition"><h3>التعليم والتكريم</h3><ul><li><h4>جامعة الملك سعود</h4><p>بكالوريوس هندسة البرمجيات مع مرتبة الشرف · ٢٠٢٦</p></li><li><h4>المركز الثاني · <bdi lang="en" dir="ltr">AtharTech</bdi></h4><p>فريق تمسّك في معسكر تطوير الألعاب باستخدام <bdi lang="en" dir="ltr">Unity</bdi>.</p></li><li><h4>المركز الثالث · <bdi lang="en" dir="ltr">RoboRumble</bdi></h4><p>فريق <bdi lang="en" dir="ltr">RoboLux</bdi> في هاكاثون الروبوتات، بتجربة في التصميم ثلاثي الأبعاد وتجميع الدوائر وبرمجة <bdi lang="en" dir="ltr">Arduino</bdi>.</p></li><li><h4>هاكاثون الحلول المبتكرة لجودة الحياة</h4><p>مثّلت نسيج في فعالية جامعة الأميرة نورة بنت عبدالرحمن.</p><a class="text-link" href="https://pnuhackathon.com/">عن الفعالية<span class="sr-only"> · هاكاثون الحلول المبتكرة لجودة الحياة</span></a></li><li><h4>أكاديمية كاوست</h4><p>مشاركة جارية في برنامج التخصص في الذكاء الاصطناعي.</p><a class="text-link" href="https://academy.kaust.edu.sa/programs/ai-specialization/">عن البرنامج<span class="sr-only"> · أكاديمية كاوست</span></a></li></ul></div>
   </div>
 </section>
+        </div>
       </div>
+      <div class="room-stage" aria-hidden="true" data-displays="[{&quot;title&quot;: &quot;مختبر الذكاء الاصطناعي في نسيج&quot;, &quot;lines&quot;: [&quot;متدربة ذكاء اصطناعي&quot;, &quot;بحث التعرّف الضوئي وتقييم المنتجات&quot;, &quot;من سبتمبر ٢٠٢٦ · الرياض&quot;]}, {&quot;title&quot;: &quot;أريس&quot;, &quot;lines&quot;: [&quot;متدربة هندسة برمجيات&quot;, &quot;موقع رِواء عثمان · Figma وWordPress&quot;, &quot;يونيو – أغسطس ٢٠٢٦ · المدينة المنورة&quot;]}, {&quot;title&quot;: &quot;التعرّف الضوئي&quot;, &quot;lines&quot;: [&quot;العربية · الإنجليزية · الفرنسية&quot;, &quot;الكشف · قراءة النص والمعادلات&quot;]}, {&quot;title&quot;: &quot;جامعة الملك سعود&quot;, &quot;lines&quot;: [&quot;بكالوريوس هندسة البرمجيات مع مرتبة الشرف · ٢٠٢٦&quot;]}, {&quot;title&quot;: &quot;المركز الثاني · AtharTech&quot;, &quot;lines&quot;: [&quot;فريق تمسّك&quot;], &quot;image&quot;: &quot;assets/projects/tamassak/gameplay-poster.webp&quot;}]"></div>
     </section>
     <section id="contact" class="museum-room" data-room="contact" aria-labelledby="contact-title">
       <div class="museum-panel">
-        <p class="museum-kicker">تواصل · الرياض</p>
-        <h2 id="contact-title" class="museum-title" tabindex="-1">لنبنِ شيئًا معًا.</h2>
-        <p class="room-intro">للفرص المهنية والتعاون، يسعدني التواصل عبر لينكدإن.</p>
-        <div class="museum-contact">
-          <a class="museum-cta" href="https://www.linkedin.com/in/khaditheeng/" lang="en" dir="ltr">LinkedIn</a>
-          <a class="museum-cta" href="https://github.com/codeNinjaess" lang="en" dir="ltr">GitHub</a>
+        <div class="room-heading">
+          <p class="museum-kicker">تواصل · الرياض</p>
+          <h2 id="contact-title" class="museum-title" tabindex="-1">لنبنِ شيئًا معًا.</h2>
+          <div class="museum-contact">
+            <a class="museum-cta" href="https://www.linkedin.com/in/khaditheeng/" lang="en" dir="ltr">LinkedIn</a>
+            <a class="museum-cta" href="https://github.com/codeNinjaess" lang="en" dir="ltr">GitHub</a>
+          </div>
         </div>
-        <details class="museum-drawer"><summary>عنّي خارج التقنية</summary>
-          <p>أحب الألعاب والتصميم ثلاثي الأبعاد والروبوتات. وفي أوقات الهدوء أقرأ الروايات، وأكتب القصص، وأستمتع بالإعراب.</p>
-        </details>
+        <div class="room-details">
+          <p class="room-intro">للفرص المهنية والتعاون، يسعدني التواصل عبر لينكدإن.</p>
+          <details class="museum-drawer"><summary>عنّي خارج التقنية</summary>
+            <p>أحب الألعاب والتصميم ثلاثي الأبعاد والروبوتات. وفي أوقات الهدوء أقرأ الروايات، وأكتب القصص، وأستمتع بالإعراب.</p>
+          </details>
+        </div>
       </div>
+      <div class="room-stage" aria-hidden="true" data-displays="[{&quot;title&quot;: &quot;خديجة الأنصاري&quot;, &quot;lines&quot;: [&quot;هندسة البرمجيات · الرياض&quot;, &quot;LinkedIn   /   GitHub&quot;]}]"></div>
     </section>
   </main>
 </div>

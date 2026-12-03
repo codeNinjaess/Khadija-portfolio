@@ -96,7 +96,15 @@
   });
   museum.addEventListener("museum:pick", event => navigate("#" + event.detail, true));
   window.addEventListener("popstate", () => render({ focus: true }));
-  window.addEventListener("hashchange", () => render({ focus: true }));
+  window.addEventListener("hashchange", () => {
+    render({ focus: true });
+    if (active.room.querySelector(".room-stage")) {
+      const hash = location.hash;
+      requestAnimationFrame(() => {
+        if (hash === location.hash) window.scrollTo({ top: 0, behavior: "instant" });
+      });
+    }
+  });
 
   document.querySelector(".skip").addEventListener("click", event => {
     event.preventDefault();
