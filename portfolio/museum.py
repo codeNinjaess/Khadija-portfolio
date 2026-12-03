@@ -18,11 +18,13 @@ EXPERIENCE_WINGS = (
 
 BRANCHES = (
     ("design", ("التصميم", "Design"), ("أحوّل الاحتياجات إلى نماذج قابلة للتجربة. في أريس صمّمت صفحات رِواء عثمان في أكثر من جولة.", "I turn requirements into prototypes. At Arees I iterated on designs for the Rawaa Othman website."),
-     ["Figma", "UX", "User research"], "about/experience", ("خبرتي في أريس", "My work at Arees")),
+     ["Figma", "UX", "3D", "User flow design"], "about/experience", ("خبرتي في أريس", "My work at Arees")),
     ("engineering", ("هندسة البرمجيات", "Software engineering"), ("أبني تطبيقات وألعابًا تفاعلية. استخدم فريق مجرة نور Unity وC# لتحويل الدروس إلى تحديات قابلة للعب.", "I build interactive apps and games. My graduation team used Unity and C# to turn school lessons into playable challenges."),
-     ["Unity", "C#", "Flutter", "Python"], "work/majarat-noor", ("استكشف مجرة نور", "Explore Majarat Noor")),
+     ["Unity", "C#", "Flutter", "Python", "Java", "Figma", "Trello", "Azure DevOps"],
+     "work/majarat-noor", ("استكشف مجرة نور", "Explore Majarat Noor")),
     ("research", ("الذكاء الاصطناعي والبحث", "AI & research"), ("أهتم بتقييم الأنظمة وتحويل نتائج التجارب إلى قرارات. في نسيج ساهمت في دراسة لأنظمة التعرّف الضوئي متعددة اللغات.", "I’m interested in evaluating systems and using experimental evidence to inform decisions. At Naseej I helped research multilingual OCR systems."),
-     ["OCR", "LLMs", "Prompt engineering"], "about/experience", ("الخبرة والبحث", "Experience and research")),
+     ["OCR", "LLM prompting", "Fine tuning", "AI Research papers", "RAG", "knowledge graphs", "Agentic AI"],
+     "about/experience", ("الخبرة والبحث", "Experience and research")),
 )
 
 PHASE_LINKS = (
@@ -33,18 +35,28 @@ PHASE_LINKS = (
 )
 
 PROCESS_DISPLAYS = (
-    ([("بئر عثمان", "Bir Othman"), ("بحث تاريخي · مقارنة الأدوات · مسودة المتطلبات", "Historical research · Tool comparison · Requirements draft")], None),
-    ([("رِواء عثمان", "Rawaa Othman"), ("نماذج صفحات الموقع في Figma", "Website prototypes in Figma")], None),
-    ([("مجرة نور", "Majarat Noor"), ("لعبة تعليمية باستخدام Unity وC#", "An educational game built with Unity and C#")], "projects/majarat-noor/part-1-poster.webp"),
-    ([("تقييم المنتجات", "Product evaluation"), ("تجربة الإصدارات وتوثيق الملاحظات", "Testing releases and documenting feedback")], None),
+    ([
+        ("تحليل المشاكل", "Problem analysis"),
+        ("التوثيق والتخطيط", "Documentation and planning"),
+        ("استراتيجيات التطوير المرن", "Agile development strategies"),
+        ("إدارة المخاطر", "Risk management"),
+    ], None),
+    ([
+        ("واجهات المستخدم", "User interfaces"),
+        ("تجربة المستخدم", "User experience"),
+        ("معمارية التطبيقات", "Application architecture"),
+    ], None),
+    ([
+        ("تطوير الألعاب", "Game development"),
+        ("التطوير البرمجي الشامل", "Full-stack development"),
+        ("تدريب النماذج وضبطها (Pretraining & LoRA finetuning)", "Model training and fine-tuning (Pretraining & LoRA finetuning)"),
+    ], None),
+    ([
+        ("اختبار الوحدات", "Unit testing"),
+        ("اختبار تكامل الأنظمة", "System integration testing"),
+        ("أتمتة الاختبارات (CI)", "Test automation (CI)"),
+    ], None),
 )
-
-KNOWLEDGE_EXAMPLES = (
-    ("نماذج رِواء عثمان", "Rawaa Othman prototypes"),
-    ("لعبة مجرة نور التعليمية", "Majarat Noor educational game"),
-    ("تقييم التعرّف الضوئي متعدد اللغات", "Multilingual OCR evaluation"),
-)
-
 
 def exhibit_data(page, displays, *, slugs=None):
     data = []
@@ -111,12 +123,17 @@ def render_museum(page):
         (title, lines, image)
         for (title, _), (lines, image) in zip(PHASES, PROCESS_DISPLAYS, strict=True)
     ])
-    knowledge_stage = render_room_stage(page, [
-        (title, [example, (" · ".join(tools), " · ".join(tools))])
-        for (_, title, _, tools, *_), example in zip(BRANCHES, KNOWLEDGE_EXAMPLES, strict=True)
-    ])
+    knowledge_displays = []
+    for _, title, _, tools, *_ in BRANCHES:
+        tool_line = " · ".join(tools)
+        knowledge_displays.append((title, [(tool_line, tool_line)]))
+    knowledge_stage = render_room_stage(page, knowledge_displays)
     archive_displays = (
-        (EXPERIENCE[0][0], [EXPERIENCE[0][1], ("بحث التعرّف الضوئي وتقييم المنتجات", "OCR research and product evaluation"), EXPERIENCE[0][2]]),
+        (("شركة نسيج", "Naseej Company"), [
+            EXPERIENCE[0][1],
+            ("أعمل معهم على تطوير حلول تقنية معززة بتقنيات الذكاء الاصطناعي", "I work with the team to develop AI-enhanced technology solutions"),
+            ("سبتمبر 2026 - الآن", "September 2026 - Present"),
+        ]),
         (EXPERIENCE[1][0], [EXPERIENCE[1][1], ("موقع رِواء عثمان · Figma وWordPress", "Rawaa Othman website · Figma and WordPress"), EXPERIENCE[1][2]]),
         (RECOGNITION[0][0], [RECOGNITION[0][1]]),
         (RECOGNITION[1][0], [("فريق تمسّك", "Team Tamassak")], "projects/tamassak/gameplay-poster.webp"),
@@ -173,9 +190,9 @@ def render_museum(page):
     <div class="museum-visual" aria-hidden="true"><div class="museum-haze"></div><canvas class="museum-canvas"></canvas></div>
     <section class="lobby" id="lobby" data-room="lobby" aria-labelledby="lobby-title">
       <div class="lobby-copy">
-        <p class="museum-kicker"><span></span>{t("معرض الأعمال · الرياض", "Portfolio gallery · Riyadh")}</p>
+        <p class="museum-kicker"><span></span>{t("ملف أعمالي", "My portfolio")}</p>
         <h1 id="lobby-title" class="museum-title" tabindex="-1">{t("خديجة الأنصاري", "Khadija Al-Ansari")}</h1>
-        <p class="lobby-role">{t("مهندسة برمجيات · تطبيقات الذكاء الاصطناعي وتجربة المستخدم", "Software engineer · AI applications & user experience")}</p>
+        <p class="lobby-role">{t("مهندسة برمجيات تبني حلولًا برمجية ذات قيمة مضافة بتقنيات الذكاء الاصطناعي", "Software engineer building software solutions that add value using AI technologies")}</p>
       </div>
       <nav class="lobby-doors" aria-label="{t("مداخل المعرض", "Gallery entrances")}">{entrances}</nav>
     </section>
