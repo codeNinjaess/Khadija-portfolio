@@ -133,7 +133,8 @@ def exhibit(page, wall, slug):
     name, kind, summary, case = EXHIBITS[slug]
     media = viewer(page, slug)
     case_link = (
-        f' <a class="project-case-link" href="{page.project_url(case)}">{t("قراءة دراسة الحالة", "Read case study")}</a>'
+        f'\n  <div class="project-actions"><a class="project-case-link" href="{page.project_url(case)}">'
+        f'{t("قراءة دراسة الحالة", "Read case study")}</a></div>'
         if case else ""
     )
     return f"""
@@ -142,10 +143,7 @@ def exhibit(page, wall, slug):
     <p class="project-kind">{copy(kind)}</p>
     <h3 id="focus-{slug}" tabindex="-1">{copy(name)}</h3>
     <div class="project-description"><p class="project-summary">{copy(summary)}</p></div>
-  </div>{media}
-  <nav class="project-actions" aria-label="{t("التنقل في المشروع", "Project navigation")}">
-    <a class="project-case-link exhibit-wall-back" href="#work/{wall}" data-route>{t("العودة إلى الجدار", "Back to wall")}</a>{case_link}
-  </nav>
+  </div>{media}{case_link}
 </article>"""
 
 
@@ -168,11 +166,8 @@ def wall_overview(page, wall, slugs):
 <a class="project-plaque" href="#work/{slug}" data-route{surface}>{thumbnail}<strong>{copy(EXHIBITS[slug][0])}</strong></a>""")
     return f"""
 <div class="project-overview" data-detail="{wall}" data-wall="{wall}" id="work/{wall}">
-  <details class="project-list" open>
-    <summary>{t("تصفّح المشاريع", "Browse projects")}</summary>
-    <nav class="project-wall" aria-label="{t("معروضات الجدار", "Wall exhibits")}">{"".join(panels)}
-    </nav>
-  </details>
+  <nav class="project-wall" aria-label="{t("معروضات الجدار", "Wall exhibits")}">{"".join(panels)}
+  </nav>
 </div>"""
 
 
@@ -189,7 +184,6 @@ def render_project_gallery(page, room_navigation):
   <div class="project-heading">
     <h2 id="work-title" class="museum-title projects-title" tabindex="-1">{t("المشاريع", "Projects")}</h2>
     {room_navigation}
-    <a class="project-room-link" href="#work" data-route>{t("عرض الغرفة", "Room view")}</a>
     <nav class="project-wall-picker" aria-label="{t("جدران المتحف", "Museum walls")}">{nav}</nav>
   </div>
   <div class="project-showcase">{displays}

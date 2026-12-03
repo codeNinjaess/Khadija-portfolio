@@ -507,12 +507,12 @@ function startScene() {
   function fitPrototypeStand(stand) {
     const stage = canvas.getBoundingClientRect();
     const heading = projectHeading.getBoundingClientRect();
-    const actions = descriptionMount.exhibit.querySelector(".project-actions").getBoundingClientRect();
+    const actions = descriptionMount.exhibit.querySelector(".project-actions")?.getBoundingClientRect();
     const visibleHeight = Math.min(fieldHeight, innerHeight - museumHeader.getBoundingClientRect().height);
     const left = 12;
     const right = fieldWidth - 12;
     const top = Math.max(12, heading.bottom - stage.top + 12);
-    const bottom = Math.min(visibleHeight, actions.top - stage.top) - 14;
+    const bottom = (actions ? Math.min(visibleHeight, actions.top - stage.top) : visibleHeight) - 14;
     if (right <= left || bottom <= top) return;
 
     stand.updateWorldMatrix(true, true);
@@ -1048,7 +1048,6 @@ function startScene() {
     cameraPreview?.select();
     finishApproach();
     museum.classList.remove("has-scene");
-    for (const list of museum.querySelectorAll(".project-list")) list.open = true;
     onScreen = false;
   });
   canvas.addEventListener("webglcontextrestored", () => {
@@ -1060,7 +1059,6 @@ function startScene() {
       mountDescription(fixture);
       if (fixture) cameraPreview?.select(state.item);
     }
-    for (const list of museum.querySelectorAll(".project-list")) list.open = false;
     onScreen = true;
     resize();
     resume();
@@ -1087,7 +1085,6 @@ function startScene() {
     resume();
   });
   museum.classList.add("has-scene");
-  for (const list of museum.querySelectorAll(".project-list")) list.open = false;
   update(museum.museumState());
   resize();
 }

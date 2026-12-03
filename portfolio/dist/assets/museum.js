@@ -10,6 +10,8 @@
   const actions = header.querySelector(".museum-header-actions");
   const actionsToggle = header.querySelector(".museum-actions-toggle");
   const canvas = museum.querySelector(".museum-canvas");
+  const navigationTip = museum.querySelector("[data-navigation-tip]");
+  const navigationTipKey = "museum-navigation-tip-seen";
   // Physical left-to-right order, shared by the Arabic and English scenes.
   const wings = {
     work: ["stands", "devices", "galleries"],
@@ -31,6 +33,20 @@
   let previousRoom;
   let previousWorkView;
   let previousWing;
+  let navigationTipHandled = false;
+
+  function updateNavigationTip(inLobby) {
+    navigationTip.hidden = true;
+    if (inLobby || navigationTipHandled) return;
+    navigationTipHandled = true;
+    try {
+      if (localStorage.getItem(navigationTipKey) !== null) return;
+      localStorage.setItem(navigationTipKey, "1");
+    } catch {
+      // The tip can still appear once in this page when storage is unavailable.
+    }
+    navigationTip.hidden = false;
+  }
 
   function parse(hash) {
     let value = hash.slice(1);
@@ -61,6 +77,7 @@
     const inLobby = active.key === "lobby";
     museum.dataset.active = active.key;
     actionsToggle.hidden = inLobby;
+    if (changedRoom) updateNavigationTip(inLobby);
     if (changedRoom || changedWorkView) {
       const restoreToggle = !changedRoom && !inLobby && actions.contains(document.activeElement);
       setActionsExpanded(false);
@@ -78,7 +95,7 @@
     for (const link of museum.querySelectorAll("a[data-route]:not([data-room-direction])")) {
       const [room, ...path] = link.getAttribute("href").slice(1).split("/");
       const item = path.join("/");
-      const roomLink = !item && (!link.classList.contains("project-room-link") || !active.wall) &&
+      const roomLink = !item &&
         (!link.classList.contains("experience-room-link") || !active.wing);
       if (room === active.key && (roomLink || item === active.item || item === active.wing || (room === "work" && item === active.wall))) {
         link.setAttribute("aria-current", item ? "true" : "location");
@@ -104,7 +121,10 @@
     if (!order) return;
     const current = active.wall || active.wing || (active.explicit ? active.item : undefined);
     const index = order.indexOf(current);
-    if (direction === "back") return index < 0 ? "#lobby" : "#" + active.key;
+    if (direction === "back") {
+      if (active.exhibit) return "#work/" + active.wall;
+      return index < 0 ? "#lobby" : "#" + active.key;
+    }
     const next = index < 0
       ? order[direction === "left" ? 0 : order.length - 1]
       : order[index + (direction === "left" ? -1 : 1)];
@@ -121,7 +141,9 @@
         arrow.removeAttribute("href");
         continue;
       }
-      const label = wingLabels.get(target) || (target === "#lobby" ? nav.dataset.lobbyLabel : nav.dataset.overviewLabel);
+      const label = arrow.dataset.roomDirection === "back" && active.exhibit
+        ? nav.dataset.wallBackLabel
+        : wingLabels.get(target) || (target === "#lobby" ? nav.dataset.lobbyLabel : nav.dataset.overviewLabel);
       arrow.href = target;
       arrow.setAttribute("aria-label", label);
       arrow.title = label;
@@ -148,9 +170,6 @@
     const sameMapLocation = map.open && current.key === destination.key && current.item === destination.item;
     if (hash !== location.hash) history.pushState(null, "", hash);
     if (map.open) map.open = false;
-    if (museum.classList.contains("has-scene")) {
-      for (const list of museum.querySelectorAll(".project-list[open]")) list.open = false;
-    }
     render({ focus: true });
     if (destination.wing === "experience" && destination.item !== current.item &&
         museum.classList.contains("has-scene")) {
@@ -161,11 +180,7 @@
     } else if (destination.key === "work" && !destination.wall && current.wall) {
       destination.room.querySelector('.project-wall-picker [href="#work/' + current.wall + '"]')?.focus({ preventScroll: true });
     } else if (current.exhibit && destination.key === "work" && !destination.exhibit) {
-      const exhibit = destination.room.querySelector('.project-overview[data-wall="' + destination.wall + '"] [href="#work/' + current.item + '"]');
-      const wall = destination.room.querySelector('.project-wall-picker [aria-current="true"]');
-      const list = exhibit?.closest(".project-list");
-      const target = list && !list.open ? list.querySelector("summary") : exhibit || wall;
-      target?.focus({ preventScroll: true });
+      destination.room.querySelector('[data-room-direction="back"]').focus({ preventScroll: true });
     } else if (destination.key === "about" && current.key === "about" &&
         (overlay || current.wing !== destination.wing)) {
       const target = destination.item || "";
@@ -267,6 +282,8 @@
     } else if (!actionsToggle.hidden && !actions.hidden) {
       setActionsExpanded(false);
       actionsToggle.focus({ preventScroll: true });
+    } else if (!navigationTip.hidden && navigationTip.open) {
+      navigationTip.open = false;
     } else {
       return;
     }

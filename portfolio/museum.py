@@ -77,7 +77,8 @@ def render_room_stage(page, displays):
 def render_room_navigation(page):
     t = page.t
     return f"""<nav class="room-navigation" data-room-navigation dir="ltr" aria-label="{t('التنقل داخل الغرفة', 'Room navigation')}"
-  data-overview-label="{t('عرض الغرفة كاملة', 'Room overview')}" data-lobby-label="{t('العودة إلى اللوبي', 'Return to the lobby')}" hidden>
+  data-overview-label="{t('عرض الغرفة كاملة', 'Room overview')}" data-lobby-label="{t('العودة إلى اللوبي', 'Return to the lobby')}"
+  data-wall-back-label="{t('العودة إلى الجدار', 'Back to wall')}" hidden>
   <a data-room-direction="left" data-route hidden><span aria-hidden="true"></span></a>
   <a data-room-direction="back" data-route hidden><span aria-hidden="true"></span></a>
   <a data-room-direction="right" data-route hidden><span aria-hidden="true"></span></a>
@@ -186,6 +187,13 @@ def render_museum(page):
       </div>
     </div>
   </header>
+  <details class="museum-navigation-tip" data-navigation-tip open hidden>
+    <summary>{t("إرشادات التنقّل", "Navigation help")}</summary>
+    <p>{t(
+        "انقر على اللوحة المشروع للتنقل داخل الجناح، واسحب بإصبعك أو اضغط على الأسهم للتنقل بين الأجنحة والغرف.",
+        "Select a project panel to move within the pavilion, and swipe or use the arrows to move between pavilions and rooms.",
+    )}</p>
+  </details>
   <main id="main" tabindex="-1" class="museum-main">
     <div class="museum-visual" aria-hidden="true"><div class="museum-haze"></div><canvas class="museum-canvas"></canvas></div>
     <section class="lobby" id="lobby" data-room="lobby" aria-labelledby="lobby-title">

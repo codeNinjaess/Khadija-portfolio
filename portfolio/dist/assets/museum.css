@@ -250,10 +250,31 @@ html[lang="ar"] .map-room strong { font: 400 clamp(1rem, 4vw, 1.35rem)/1.04 Amir
 .room-navigation [data-room-direction="right"] { grid-column: 3; grid-row: 1; }
 .room-navigation [data-room-direction="right"] span { rotate: -45deg; translate: -.13rem 0; }
 .has-scene :is(.experience-wings, .branch-choices) { display: none; }
-.museum-haze { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 36%, #ab214a42, transparent 62%); }
-.museum:not(.has-scene) .museum-visual {
-  background: linear-gradient(#17050cb5, #1f05134a 50%, var(--museum-black)), url("hero-mobile-560.webp") center 54% / cover;
+.museum-navigation-tip {
+  position: fixed;
+  z-index: 4;
+  inset-inline-end: var(--museum-edge);
+  inset-block-end: max(.75rem, env(safe-area-inset-bottom));
+  inline-size: max-content;
+  max-inline-size: min(27rem, calc(100% - 2 * var(--museum-edge)));
+  padding-inline: .9rem;
+  border: 1px solid var(--museum-line);
+  border-radius: .85rem;
+  background: var(--museum-panel);
+  box-shadow: 0 .6rem 1.8rem #0c0209aa;
 }
+.museum-navigation-tip summary {
+  min-block-size: 2.75rem;
+  padding-block: .55rem;
+  cursor: pointer;
+  font-weight: 700;
+}
+.museum-navigation-tip p {
+  padding-block-end: .8rem;
+  color: var(--museum-muted);
+  line-height: 1.5;
+}
+.museum-haze { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 36%, #ab214a42, transparent 62%); }
 .museum[data-active="lobby"] .museum-visual { block-size: 100%; }
 .museum[data-active="lobby"] .museum-visual::after {
   background: linear-gradient(#16040cb5 0%, #16040c14 38%, transparent 65%, #16040cd9 100%);
@@ -415,7 +436,6 @@ html[lang="ar"] .lobby .museum-title { font-size: clamp(3.4rem, 10.5vw, 8.25rem)
 .museum-ready[data-experience-wing=""] #about .room-details { display: none; }
 
 @media (min-width: 800px) {
-  .museum:not(.has-scene) .museum-visual { background-image: linear-gradient(#17050cb5, #1f05134a 48%, var(--museum-black)), url("hero-desktop-1672.webp"); }
   .museum-visual { block-size: 100%; min-block-size: calc(100svh - 4.5rem); }
   .museum-ready .museum-visual { position: sticky; top: 4.5rem; margin-block-end: calc(-1 * max(43rem, (100svh - 4.5rem))); block-size: max(43rem, (100svh - 4.5rem)); }
   .museum-ready .museum-room { padding-block: clamp(2.4rem, 8vh, 6rem); display: grid; align-items: center; }

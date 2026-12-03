@@ -43,21 +43,7 @@
   z-index: 2;
 }
 .has-scene .project-heading { pointer-events: auto; }
-.has-scene :is(.project-wall-picker, .project-room-link) { display: none; }
-.project-room-link {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 2.35rem;
-  margin-inline-end: auto;
-  color: #ffe9d8;
-  font-size: .82rem;
-  font-weight: 700;
-  text-underline-offset: .24em;
-  pointer-events: auto;
-}
-.museum:not(.museum-ready) .project-room-link,
-.museum[data-work-view="room"] .project-room-link,
-.museum[data-work-view="exhibit"] .project-room-link { display: none; }
+.has-scene .project-wall-picker { display: none; }
 .museum .project-gallery .projects-title {
   font-size: clamp(1.7rem, 4.1vw, 3.65rem);
   margin: 0;
@@ -91,30 +77,15 @@
 .museum:not(.museum-ready) .project-showcase > :target { display: grid; }
 
 .project-overview { display: grid; align-items: end; min-block-size: 0; padding-block-end: .25rem; }
-.project-list > summary { display: none; }
 .has-scene .project-overview { position: relative; }
-.has-scene .project-list > summary {
-  display: flex;
-  justify-content: end;
-  inline-size: max-content;
-  margin-inline-start: auto;
-  align-items: center;
-  min-block-size: 2.35rem;
-  padding-inline: .35rem;
-  color: #ffe9d8;
-  font-size: .82rem;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: .24em;
-  pointer-events: auto;
-  cursor: pointer;
-}
-.has-scene .project-list .project-wall {
+.has-scene .project-wall {
   position: absolute;
   inset-inline: 0;
   inset-block-end: 100%;
   z-index: 3;
 }
+/* Reveal the equivalent exhibit links when a visitor tabs into them. */
+.has-scene .project-wall:not(:focus-within) { clip-path: inset(50%); }
 .project-wall {
   inline-size: min(100%, 62rem);
   margin-inline: auto;
@@ -551,7 +522,7 @@ html[lang="ar"] .project-caption h3 {
   .museum-ready[data-active="work"] .museum-brand { inline-size: 3.9rem; }
   .museum-ready[data-active="work"] .museum-header { gap: .35rem; }
   .museum-ready[data-active="work"] .museum-header-actions { gap: .32rem; }
-  .has-scene :is(.project-case-link, .project-list > summary) { font-size: .76rem; }
+  .has-scene .project-case-link { font-size: .76rem; }
   .device-phone .resource-arrows { gap: .25rem; }
   .device-phone .resource-arrows button { inline-size: 2.1rem; }
 }

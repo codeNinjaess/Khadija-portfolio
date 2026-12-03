@@ -166,11 +166,11 @@ class Page:
         else:
             body = render_museum(self)
             enhancements = (
-                f'<link rel="stylesheet" href="{self.asset("museum.css")}">'
-                f'<link rel="stylesheet" href="{self.asset("project-gallery.css")}">'
-                f'<script defer src="{self.asset("museum.js")}"></script>'
+                f'<link rel="stylesheet" href="{self.asset("museum.css")}?v=3">'
+                f'<link rel="stylesheet" href="{self.asset("project-gallery.css")}?v=2">'
+                f'<script defer src="{self.asset("museum.js")}?v=3"></script>'
                 f'<script defer src="{self.asset("project-exhibit.js")}"></script>'
-                f'<script defer src="{self.asset("museum-scene.js")}"></script>'
+                f'<script defer src="{self.asset("museum-scene.js")}?v=2"></script>'
             )
         social_image = f"{BASE_URL}/assets/social-preview.jpg" if BASE_URL else self.asset("social-preview.jpg")
         return f"""<!doctype html>
