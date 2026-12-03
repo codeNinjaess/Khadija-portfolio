@@ -7,25 +7,29 @@ from project_gallery import render_project_gallery
 
 ROOMS = (
     ("work", ("المشاريع", "Projects"), ("الأعمال وتجاربها", "The work in context")),
-    ("about", ("كيف أعمل؟", "How I work"), ("من الفكرة إلى الاختبار", "From idea to test")),
+    ("about", ("خبراتي", "My experience"), ("الخبرات العملية وكيف أعمل", "Professional experience and how I work")),
     ("knowledge", ("المعرفة والأدوات", "Knowledge & tools"), ("مهارات متصلة بالممارسة", "Skills in practice")),
-    ("experience", ("الخبرة", "Experience"), ("البحث والخبرة العملية", "Research and practice")),
+)
+
+EXPERIENCE_WINGS = (
+    ("experience", ("الخبرات العملية", "Professional experience")),
+    ("process", ("كيف أعمل", "How I work")),
 )
 
 BRANCHES = (
     ("design", ("التصميم", "Design"), ("أحوّل الاحتياجات إلى نماذج قابلة للتجربة. في أريس صمّمت صفحات رِواء عثمان في أكثر من جولة.", "I turn requirements into prototypes. At Arees I iterated on designs for the Rawaa Othman website."),
-     ["Figma", "UX", "User research"], "experience", ("خبرتي في أريس", "My work at Arees")),
+     ["Figma", "UX", "User research"], "about/experience", ("خبرتي في أريس", "My work at Arees")),
     ("engineering", ("هندسة البرمجيات", "Software engineering"), ("أبني تطبيقات وألعابًا تفاعلية. استخدم فريق مجرة نور Unity وC# لتحويل الدروس إلى تحديات قابلة للعب.", "I build interactive apps and games. My graduation team used Unity and C# to turn school lessons into playable challenges."),
      ["Unity", "C#", "Flutter", "Python"], "work/majarat-noor", ("استكشف مجرة نور", "Explore Majarat Noor")),
     ("research", ("الذكاء الاصطناعي والبحث", "AI & research"), ("أهتم بتقييم الأنظمة وتحويل نتائج التجارب إلى قرارات. في نسيج ساهمت في دراسة لأنظمة التعرّف الضوئي متعددة اللغات.", "I’m interested in evaluating systems and using experimental evidence to inform decisions. At Naseej I helped research multilingual OCR systems."),
-     ["OCR", "LLMs", "Prompt engineering"], "experience", ("الخبرة والبحث", "Experience and research")),
+     ["OCR", "LLMs", "Prompt engineering"], "about/experience", ("الخبرة والبحث", "Experience and research")),
 )
 
 PHASE_LINKS = (
-    ("experience", ("تعرّف على عملي في أريس", "See my work at Arees")),
+    ("about/experience", ("تعرّف على عملي في أريس", "See my work at Arees")),
     ("knowledge/design", ("أدوات التصميم", "Explore design tools")),
     ("work/majarat-noor", ("استكشف مجرة نور", "Explore Majarat Noor")),
-    ("experience", ("تعرّف على خبرتي في نسيج", "See my work at Naseej")),
+    ("about/experience", ("تعرّف على خبرتي في نسيج", "See my work at Naseej")),
 )
 
 PROCESS_DISPLAYS = (
@@ -42,14 +46,20 @@ KNOWLEDGE_EXAMPLES = (
 )
 
 
-def render_room_stage(page, displays):
+def exhibit_data(page, displays, *, slugs=None):
     data = []
-    for title, lines, *media in displays:
+    for i, (title, lines, *media) in enumerate(displays):
         display = {"title": title[page.en], "lines": [line[page.en] for line in lines]}
+        if slugs is not None:
+            display["slug"] = slugs[i]
         if media and media[0]:
             display["image"] = page.asset(media[0])
         data.append(display)
-    return f'<div class="room-stage" aria-hidden="true" data-displays="{escape(dumps(data, ensure_ascii=False))}"></div>'
+    return escape(dumps(data, ensure_ascii=False))
+
+
+def render_room_stage(page, displays):
+    return f'<div class="room-stage" aria-hidden="true" data-displays="{exhibit_data(page, displays)}"></div>'
 
 
 def render_museum(page):
@@ -63,20 +73,16 @@ def render_museum(page):
         f'<a class="map-room map-room-{slug}" href="#{slug}" title="{escape(t(*line))}" data-route>'
         f'<span class="map-doorway" aria-hidden="true"></span><strong>{copy(title)}</strong>'
         f'<span class="map-here" aria-hidden="true">{here}</span></a>'
-        for slug, title, line in ROOMS[:3]
-    )
-    map_shortcuts = "".join(
-        f'<a href="#{slug}" title="{escape(t(*line))}" data-route>'
-        f'<strong>{copy(title)}</strong><span class="map-here" aria-hidden="true">{here}</span></a>'
-        for slug, title, line in ROOMS[3:]
+        for slug, title, line in ROOMS
     )
     entrances = "".join(f'<a class="door door-{slug}" href="#{slug}" data-route><strong>{copy(title)}</strong></a>'
-                        for slug, title, _ in ROOMS[:3])
+                        for slug, title, _ in ROOMS)
 
-    phase_tabs = "".join(f'<a href="#about/{i}" data-route>{copy(title)}</a>'
+    wing_tabs = "".join(f'<a href="#about/{slug}" data-route>{copy(title)}</a>' for slug, title in EXPERIENCE_WINGS)
+    phase_tabs = "".join(f'<a href="#about/process/{i}" data-route>{copy(title)}</a>'
                          for i, (title, _) in enumerate(PHASES, 1))
     phase_panels = "".join(f"""
-<div class="exhibit-detail" data-detail="{i}" id="about/{i}">
+<div class="exhibit-detail" data-detail="process/{i}" id="about/process/{i}">
   <h3>{copy(title)}</h3>
   <p>{copy(example)}</p>
   <a class="museum-cta" href="#{route}" data-route>{copy(label)}</a>
@@ -91,7 +97,7 @@ def render_museum(page):
   <a class="museum-cta" href="#{route}" data-route>{copy(label)}</a>
 </div>""" for slug, title, text, tools, route, label in BRANCHES)
 
-    process_stage = render_room_stage(page, [
+    process_data = exhibit_data(page, [
         (title, lines, image)
         for (title, _), (lines, image) in zip(PHASES, PROCESS_DISPLAYS, strict=True)
     ])
@@ -99,12 +105,19 @@ def render_museum(page):
         (title, [example, (" · ".join(tools), " · ".join(tools))])
         for (_, title, _, tools, *_), example in zip(BRANCHES, KNOWLEDGE_EXAMPLES, strict=True)
     ])
-    archive_stage = render_room_stage(page, [
+    archive_displays = (
         (EXPERIENCE[0][0], [EXPERIENCE[0][1], ("بحث التعرّف الضوئي وتقييم المنتجات", "OCR research and product evaluation"), EXPERIENCE[0][2]]),
         (EXPERIENCE[1][0], [EXPERIENCE[1][1], ("موقع رِواء عثمان · Figma وWordPress", "Rawaa Othman website · Figma and WordPress"), EXPERIENCE[1][2]]),
         (RECOGNITION[0][0], [RECOGNITION[0][1]]),
         (RECOGNITION[1][0], [("فريق تمسّك", "Team Tamassak")], "projects/tamassak/gameplay-poster.webp"),
-    ])
+    )
+    archive_slugs = ("naseej", "arees", "king-saud-university", "athartech")
+    archive_labels = (("نسيج", "Naseej"), EXPERIENCE[1][0], RECOGNITION[0][0], ("AtharTech", "AtharTech"))
+    archive_data = exhibit_data(page, archive_displays, slugs=archive_slugs)
+    archive_tabs = "".join(
+        f'<a href="#about/experience/{slug}" data-route data-scene-detail="experience/{slug}">{copy(label)}</a>'
+        for slug, label in zip(archive_slugs, archive_labels, strict=True)
+    )
 
     return f"""
 <a class="skip" href="#main">{t("انتقل إلى المحتوى", "Skip to content")}</a>
@@ -118,7 +131,6 @@ def render_museum(page):
       </button>
     </div>
     <div class="museum-header-actions" id="museum-header-actions">
-      <a class="museum-experience" href="#experience" data-route>{t("الخبرة", "Experience")}</a>
       <details class="museum-map">
         <summary><span class="map-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{t("خريطة المعرض", "Gallery map")}<span class="map-disclosure" aria-hidden="true"></span></summary>
         <nav class="museum-directory" aria-label="{t("خريطة المعرض", "Gallery map")}">
@@ -126,7 +138,6 @@ def render_museum(page):
           <a class="map-entrance" href="#lobby" data-route>
             <strong>{lobby_name}</strong><span class="map-here" aria-hidden="true">{here}</span>
           </a>
-          <div class="map-shortcuts">{map_shortcuts}</div>
         </nav>
       </details>
       <a class="museum-language" data-language href="{switch}" lang="{other}" hreflang="{other}" dir="auto">{"العربية" if page.en else "English"}</a>
@@ -162,16 +173,26 @@ def render_museum(page):
     <section id="about" class="museum-room" data-room="about" aria-labelledby="about-title">
       <div class="museum-panel">
         <div class="room-heading">
-          <p class="museum-kicker">{t("طاولة العمل", "The workbench")}</p>
-          <h2 id="about-title" class="museum-title" tabindex="-1">{t("كيف أعمل؟", "How I work")}</h2>
-          <nav class="exhibit-choices step-choices" aria-label="{t("مراحل التطوير", "Development phases")}">{phase_tabs}</nav>
+          <h2 id="about-title" class="museum-title" tabindex="-1">{copy(ROOMS[1][1])}</h2>
+          <nav class="exhibit-choices experience-wings" aria-label="{t("أجنحة الغرفة", "Room wings")}">
+            <a class="experience-room-link" href="#about" data-route>{t("عرض الغرفة", "Room view")}</a>{wing_tabs}
+          </nav>
         </div>
         <div class="room-details">
-          <p class="room-intro">{t("أربع مراحل من دورة تطوير البرمجيات، مع مثال من عملي في كل مرحلة.", "Four phases of software development, each with an example from my work.")}</p>
+          <section class="museum-archive" id="about/experience" data-detail="experience" data-displays="{archive_data}" aria-labelledby="experience-title">
+            <h3 id="experience-title" class="sr-only">{copy(EXPERIENCE_WINGS[0][1])}</h3>
+            <nav class="exhibit-choices experience-exhibits" aria-label="{t("معروضات الخبرات العملية", "Professional experience exhibits")}">{archive_tabs}</nav>
+{page.experience()}
+          </section>
+          <section id="about/process" data-detail="process" data-displays="{process_data}" aria-labelledby="process-title">
+            <h3 id="process-title" class="sr-only">{copy(EXPERIENCE_WINGS[1][1])}</h3>
+            <p class="room-intro">{t("أربع مراحل من دورة تطوير البرمجيات، مع مثال من عملي في كل مرحلة.", "Four phases of software development, each with an example from my work.")}</p>
+            <nav class="exhibit-choices step-choices" aria-label="{t("مراحل التطوير", "Development phases")}">{phase_tabs}</nav>
 {phase_panels}
+          </section>
         </div>
       </div>
-      {process_stage}
+      <div class="room-stage" aria-hidden="true"></div>
     </section>
     <section id="knowledge" class="museum-room" data-room="knowledge" aria-labelledby="knowledge-title">
       <div class="museum-panel">
@@ -190,18 +211,6 @@ def render_museum(page):
         </div>
       </div>
       {knowledge_stage}
-    </section>
-    <section id="experience" class="museum-room museum-archive" data-room="experience" aria-labelledby="experience-title">
-      <div class="museum-panel">
-        <div class="room-heading">
-          <p class="museum-kicker">{t("الأرشيف", "The archive")}</p>
-          <h2 id="experience-title" class="museum-title" tabindex="-1">{t("الخبرة", "Experience")}</h2>
-        </div>
-        <div class="room-details">
-{page.experience()}
-        </div>
-      </div>
-      {archive_stage}
     </section>
   </main>
 </div>"""

@@ -13,18 +13,26 @@
   let active;
   let previousRoom;
   let previousWorkView;
+  let previousWing;
 
   function parse(hash) {
-    const value = hash.slice(1);
-    const legacy = value.match(/^phase-([1-4])$/);
-    const [roomSlug, item] = legacy ? ["about", legacy[1]] : value.split("/");
+    let value = hash.slice(1);
+    const legacyPhase = value.match(/^(?:phase-|about\/)([1-4])$/);
+    if (legacyPhase) value = "about/process/" + legacyPhase[1];
+    if (value === "experience") value = "about/experience";
+    const [roomSlug, ...path] = value.split("/");
+    const item = path.join("/") || undefined;
     const room = rooms.get(roomSlug) || rooms.get("lobby");
     const key = room.dataset.room;
     const items = [...room.querySelectorAll("[data-detail]")];
-    const selected = items.find(node => node.dataset.detail === item) || (key === "work" ? undefined : items[0]);
+    const selected = items.find(node => node.dataset.detail === item) || (key === "knowledge" ? items[0] : undefined);
+    const sceneDetail = key === "about" && [...room.querySelectorAll("[data-scene-detail]")]
+      .find(link => link.dataset.sceneDetail === item);
+    const selectedItem = selected?.dataset.detail ?? (sceneDetail ? item : undefined);
     const wall = selected?.dataset.wall;
     const exhibit = selected?.hasAttribute("data-exhibit") ?? false;
-    return { key, room, items, item: selected?.dataset.detail, wall, exhibit, explicit: item === selected?.dataset.detail };
+    const wing = key === "about" ? selectedItem?.split("/")[0] : undefined;
+    return { key, room, items, item: selectedItem, wall, exhibit, wing, explicit: item === selectedItem };
   }
 
   function render({ focus = false } = {}) {
@@ -32,6 +40,7 @@
     const changedRoom = previousRoom !== active.key;
     const workView = active.exhibit ? "exhibit" : active.wall ? "wall" : "room";
     const changedWorkView = active.key === "work" && previousWorkView !== workView;
+    const changedWing = active.key === "about" && previousWing !== active.wing;
     const inLobby = active.key === "lobby";
     museum.dataset.active = active.key;
     actionsToggle.hidden = inLobby;
@@ -42,16 +51,20 @@
     }
     museum.dataset.workView = workView;
     museum.dataset.workWall = active.wall || "";
+    museum.dataset.experienceWing = active.wing || "";
     for (const room of rooms.values()) room.hidden = room !== active.room;
     for (const item of active.items) {
-      item.hidden = item.dataset.detail !== active.item && !(active.exhibit && item.dataset.detail === active.wall);
+      item.hidden = item.dataset.detail !== active.item && item.dataset.detail !== active.wing &&
+        !(active.exhibit && item.dataset.detail === active.wall);
     }
     back.hidden = inLobby;
 
     for (const link of museum.querySelectorAll("a[data-route]")) {
-      const [room, item] = link.getAttribute("href").slice(1).split("/");
-      const roomLink = !item && (!link.classList.contains("project-room-link") || !active.wall);
-      if (room === active.key && (roomLink || item === active.item || (room === "work" && item === active.wall))) {
+      const [room, ...path] = link.getAttribute("href").slice(1).split("/");
+      const item = path.join("/");
+      const roomLink = !item && (!link.classList.contains("project-room-link") || !active.wall) &&
+        (!link.classList.contains("experience-room-link") || !active.wing);
+      if (room === active.key && (roomLink || item === active.item || item === active.wing || (room === "work" && item === active.wall))) {
         link.setAttribute("aria-current", item ? "true" : "location");
       } else {
         link.removeAttribute("aria-current");
@@ -60,9 +73,10 @@
 
     language.href = languageTarget + (active.key === "lobby" ? "" : location.hash);
     if (focus && changedRoom) active.room.querySelector("h1, h2").focus({ preventScroll: true });
-    if (changedRoom || changedWorkView) window.scrollTo({ top: 0, behavior: "instant" });
+    if (changedRoom || changedWorkView || changedWing) window.scrollTo({ top: 0, behavior: "instant" });
     previousRoom = active.key;
     previousWorkView = workView;
+    previousWing = active.wing;
     museum.dispatchEvent(new CustomEvent("museum:state", {
       detail: sceneState()
     }));
@@ -84,6 +98,10 @@
       for (const list of museum.querySelectorAll(".project-list[open]")) list.open = false;
     }
     render({ focus: true });
+    if (destination.wing === "experience" && destination.item !== current.item &&
+        museum.classList.contains("has-scene")) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
     if (destination.exhibit && destination.item !== current.item) {
       document.getElementById("focus-" + destination.item)?.focus({ preventScroll: true });
     } else if (destination.key === "work" && !destination.wall && current.wall) {
@@ -94,6 +112,11 @@
       const list = exhibit?.closest(".project-list");
       const target = list && !list.open ? list.querySelector("summary") : exhibit || wall;
       target?.focus({ preventScroll: true });
+    } else if (destination.key === "about" && current.key === "about" &&
+        (overlay || current.wing !== destination.wing)) {
+      const target = destination.item || "";
+      const hash = "#about" + (target ? "/" + target : "");
+      destination.room.querySelector('a[data-route][href="' + hash + '"]')?.focus({ preventScroll: true });
     } else if (overlay && current.key === destination.key) {
       const link = destination.room.querySelector('[aria-current="true"]');
       link?.focus({ preventScroll: true });
@@ -170,7 +193,7 @@
   }
   // The scene is optional. The semantic exhibit links work before it loads.
   function sceneState() {
-    return { room: active.key, item: active.item, wall: active.wall, exhibit: active.exhibit, focused: active.explicit };
+    return { room: active.key, item: active.item, wall: active.wall, exhibit: active.exhibit, wing: active.wing, focused: active.explicit };
   }
   museum.museumState = sceneState;
 })();

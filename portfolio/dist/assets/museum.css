@@ -37,7 +37,7 @@
 .museum-header-controls { display: flex; align-items: center; gap: .65rem; }
 .museum-header-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: .35rem clamp(.45rem, 1.8vw, 1.2rem); }
 .museum-header-actions :is(a, summary), .museum-header-controls :is(a, button) { min-block-size: 2.75rem; display: flex; align-items: center; }
-.museum-back, .museum-language, .museum-map summary, .museum-experience, .museum-actions-toggle {
+.museum-back, .museum-language, .museum-map summary, .museum-actions-toggle {
   color: var(--museum-text);
   font: 650 .9rem/1.25 var(--latin);
   font-family: inherit;
@@ -49,7 +49,7 @@
   text-align: start;
 }
 .museum-language { border-inline-start: 1px solid var(--museum-line); padding-inline-start: clamp(.55rem, 2.1vw, 1.25rem); }
-.museum-header-actions :is(summary, .museum-language, .museum-experience):hover,
+.museum-header-actions :is(summary, .museum-language):hover,
 .museum-actions-toggle:hover { color: var(--museum-accent); }
 .museum-actions-toggle {
   justify-content: center;
@@ -158,8 +158,7 @@ html[lang="ar"] .map-room strong { font: 400 clamp(1rem, 4vw, 1.35rem)/1.04 Amir
   background: #ffd6a8;
   box-shadow: .34rem 0 #ffd6a8;
 }
-.museum-directory .map-entrance,
-.museum-directory .map-shortcuts a {
+.museum-directory .map-entrance {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -179,14 +178,6 @@ html[lang="ar"] .map-room strong { font: 400 clamp(1rem, 4vw, 1.35rem)/1.04 Amir
   border: 1px solid #efb491;
   border-radius: 50%;
 }
-.map-shortcuts {
-  display: grid;
-  inline-size: 100%;
-  gap: .4rem;
-  padding-block-start: .55rem;
-  border-block-start: 1px solid #dba38538;
-}
-.museum[data-active="lobby"] .map-shortcuts { display: none; }
 .map-here { display: none; font-size: .72rem; line-height: 1.15; color: #ffd9b1; }
 .museum-directory a[aria-current] .map-here { display: inline; }
 .museum-directory a[aria-current] {
@@ -384,13 +375,15 @@ html[lang="ar"] .lobby .museum-title { font-size: clamp(3.4rem, 10.5vw, 8.25rem)
 .museum-archive .recognition ul { grid-template-columns: 1fr; }
 .museum-archive .recognition li { border-color: var(--museum-line); }
 .museum-archive .recognition p { color: var(--museum-muted); }
+.museum:not(.has-scene) .experience-exhibits { display: none; }
+#about .step-choices { margin-block-start: .75rem; }
+.museum-ready[data-experience-wing=""] #about .room-details { display: none; }
 
 @media (min-width: 800px) {
   .museum:not(.has-scene) .museum-visual { background-image: linear-gradient(#17050cb5, #1f05134a 48%, var(--museum-black)), url("hero-desktop-1672.webp"); }
   .museum-visual { block-size: 100%; min-block-size: calc(100svh - 4.5rem); }
   .museum-ready .museum-visual { position: sticky; top: 4.5rem; margin-block-end: calc(-1 * max(43rem, (100svh - 4.5rem))); block-size: max(43rem, (100svh - 4.5rem)); }
   .museum-ready .museum-room { padding-block: clamp(2.4rem, 8vh, 6rem); display: grid; align-items: center; }
-  .museum-ready .museum-archive { align-items: start; }
   .museum-panel { inline-size: min(43vw, 32rem); }
   .lobby { min-block-size: max(43rem, calc(100svh - 4.5rem)); padding-block-end: 1.2rem; }
   .lobby-doors { inline-size: min(71vw, 60rem); gap: clamp(.7rem, 5vw, 4.6rem); padding-block-start: 19rem; }
@@ -399,7 +392,7 @@ html[lang="ar"] .lobby .museum-title { font-size: clamp(3.4rem, 10.5vw, 8.25rem)
 @media (max-width: 390px) {
   .museum-header { column-gap: .45rem; }
   .museum-header-actions { column-gap: .45rem; }
-  .museum-header-actions :is(summary, .museum-language, .museum-experience) { font-size: .82rem; }
+  .museum-header-actions :is(summary, .museum-language) { font-size: .82rem; }
   .lobby-doors { gap: .33rem; }
   .door { gap: .33rem; padding-inline: .3rem; }
 }

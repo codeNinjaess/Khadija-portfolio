@@ -244,38 +244,56 @@ function startScene() {
   const displayBrass = metal("#b98454", { metalness: .64, roughness: .33 });
   const displayWood = metal("#552238", { metalness: .28, roughness: .45 });
 
-  function furnish(name, titlePosition, titleWidth, fillPosition) {
-    const root = stage(name);
-    const slot = museum.querySelector('[data-room="' + name + '"] .room-stage');
-    const title = museum.querySelector('.museum-directory [href="#' + name + '"] strong');
+  function furnish(root, source, title, titlePosition, titleWidth, fillPosition) {
     const sign = group(root, ...titlePosition);
     addNameplate(sign, title.textContent.trim(), titleWidth, .48, displayBrass, museum);
     point("#ffc6a2", 68, 14, V(...fillPosition), root);
-    roomDisplays[name] = { slot, data: JSON.parse(slot.dataset.displays), frames: [...sign.children] };
-    return root;
+    return { root, data: JSON.parse(source.dataset.displays), frames: [...sign.children] };
   }
 
-  function display(name, parent, index, width, height, light = false) {
-    const room = roomDisplays[name];
+  function display(room, parent, index, width, height, light = false) {
     const frame = bevel(parent, 0, 0, 0, width + .12, height + .12, .15, .04, displayBrass);
     const face = addDisplayFace(parent, museum, room.data[index], width, height, .077, light);
     room.frames.push(frame);
     return face;
   }
 
-  const bench = furnish("about", [0, 2.85, -.84], 3.25, [-2.7, 4.6, 4.1]);
-  pedestal(bench, 0, -.48, 4.85, .53);
+  const experienceRoom = stage("about");
+  const wingDisplays = {};
+  const wingWall = metal("#3e192a", { metalness: .12, roughness: .82 });
+  function furnishWing(name, x, titlePosition, titleWidth, fillPosition) {
+    const root = group(experienceRoom, x, 0, -3);
+    root.rotation.y = -Math.sign(x) * .24;
+    const backdrop = box(root, 0, 2.65, -3.1, 10.3, 5.3, .24, wingWall);
+    const trim = [.18, 4.87].map(y => box(root, 0, y, -2.96, 10.1, .04, .04, mat.frame));
+    const source = document.getElementById("about/" + name);
+    const title = museum.querySelector('.experience-wings [href="#about/' + name + '"]');
+    const wing = furnish(root, source, title, titlePosition, titleWidth, fillPosition);
+    hit("about", name, root).userData.surfaces = [backdrop, ...trim, ...wing.frames];
+    wingDisplays[name] = wing;
+    return wing;
+  }
+
+  const process = furnishWing("process", 6.15, [0, 2.85, -.84], 3.25, [-2.7, 4.6, 4.1]);
+  const bench = process.root;
+  const processPedestal = pedestal(bench, 0, -.48, 4.85, .53);
+  process.frames.push(processPedestal);
+  bench.userData.surfaces.push(...processPedestal.children);
   for (const x of [-1.31, 1.31]) box(bench, x, 1.66, -.92, .065, 2.19, .065, displayWood);
   for (let i = 0; i < 4; i++) {
-    const holder = hit("about", String(i + 1), group(bench, (i - 1.5) * 2.28, .54, i === 1 || i === 2 ? -.64 : -.1));
+    const holder = hit("about", "process/" + (i + 1), group(bench, (i - 1.5) * 2.28, .54, i === 1 || i === 2 ? -.64 : -.1));
     const base = box(holder, 0, .12, 0, 1.87, .24, 1.67, mat.column);
     box(holder, 0, .252, .85, 1.77, .025, .02, mat.gold);
     const board = group(holder, 0, 1.03, .04);
     box(board, 0, -.81, -.09, .11, .38, .11, displayWood);
-    holder.userData.surfaces = [display("about", board, i, 1.74, 1.48, true), base];
+    holder.userData.surfaces = [display(process, board, i, 1.74, 1.48, true), base];
   }
 
-  const tree = furnish("knowledge", [0, .91, -.03], 3.45, [-1.7, 5.9, 4.4]);
+  const tree = stage("knowledge");
+  const knowledgeSlot = museum.querySelector("#knowledge .room-stage");
+  const knowledgeTitle = museum.querySelector('.museum-directory [href="#knowledge"] strong');
+  const knowledge = furnish(tree, knowledgeSlot, knowledgeTitle, [0, .91, -.03], 3.45, [-1.7, 5.9, 4.4]);
+  roomDisplays.knowledge = { ...knowledge, slot: knowledgeSlot };
   pedestal(tree, 0, -.74, 2.34, .52);
   tube(tree, [V(0, .48, -.52), V(-.45, 1.35, -.52), V(-.22, 2.15, -.65), V(.18, 2.85, -.63), V(.08, 3.68, -.62)], .13, mat.frame);
   tube(tree, [V(.26, .52, -.5), V(.1, 1.35, -.58), V(-.16, 2.13, -.62), V(.04, 2.93, -.58)], .055, mat.coral);
@@ -288,7 +306,7 @@ function startScene() {
     const fork = V(tip.x * .52, tip.y - .45, tip.z - .27);
     tube(tree, [V(.03, key === "engineering" ? 2.87 : 2.12, -.57), fork, tip], .071, mat.warm);
     const mount = hit("knowledge", key, group(tree, tip.x, tip.y, tip.z));
-    mount.userData.surfaces = [display("knowledge", mount, i, 2.08, 1.28)];
+    mount.userData.surfaces = [display(knowledge, mount, i, 2.08, 1.28)];
     glow(tree, tip.x, tip.y, tip.z - .35, 3.3, "#f95180", .35);
     for (let i = 0; i < 4; i++) {
       const sign = i % 2 ? -1 : 1;
@@ -296,28 +314,36 @@ function startScene() {
       const stem = tip.clone().lerp(leaf, .65);
       tube(tree, [fork, stem, leaf], .018, i % 2 ? mat.dim : mat.gold, 12);
       const ornament = mesh(new OctahedronGeometry(.105 + .025 * i), i % 2 ? mat.coral : mat.ivory, tree, leaf.x, leaf.y, leaf.z);
-      roomDisplays.knowledge.frames.push(ornament);
+      knowledge.frames.push(ornament);
     }
   }
   for (let i = -2; i <= 2; i++) {
     tube(tree, [V(-.15, .82, -.48), V(i * .46, .57, -.33), V(i * .74, .54, .29)], .027, mat.gold, 13);
   }
 
-  const archive = furnish("experience", [0, 3.65, -.53], 2.9, [-2.7, 4.9, 3.8]);
-  pedestal(archive, 0, -.65, 3);
+  const experience = furnishWing("experience", -6.15, [0, 3.65, -.53], 4.3, [-2.7, 4.9, 3.8]);
+  const archive = experience.root;
+  const experiencePedestal = pedestal(archive, 0, -.65, 3);
+  experience.frames.push(experiencePedestal);
+  archive.userData.surfaces.push(...experiencePedestal.children);
   for (const x of [-1.26, 1.26]) box(archive, x, 2.08, -.62, .067, 3.03, .13, displayWood);
-  const archiveCount = roomDisplays.experience.data.length;
+  const archiveCount = experience.data.length;
   for (let i = 0; i < archiveCount; i++) {
     const offset = i - (archiveCount - 1) / 2;
     const x = offset * 1.15 * side;
-    const shelf = group(archive, x, 1.65 + (i % 3) * .31, -.3 - Math.abs(offset) * .19);
+    const slug = "experience/" + experience.data[i].slug;
+    const shelf = hit("about", slug, group(archive, x, 1.65 + (i % 3) * .31, -.3 - Math.abs(offset) * .19));
     shelf.rotation.y = offset * -.033 * side;
-    box(shelf, 0, 0, 0, .99, 2.08, .31, displayWood);
+    const backing = box(shelf, 0, 0, 0, .99, 2.08, .31, displayWood);
     const sheet = group(shelf, 0, 0, .15);
-    display("experience", sheet, i, .87, 1.92, true);
+    shelf.userData.surfaces = [display(experience, sheet, i, .87, 1.92, true), backing];
     box(archive, x, .84, shelf.position.z, .15, 1.05, .15, mat.column);
   }
   glow(archive, 0, 2.6, -1.6, 8, "#f24c74", .34);
+  roomDisplays.about = {
+    slot: museum.querySelector("#about .room-stage"),
+    frames: [...experience.frames, ...process.frames]
+  };
 
   const position = V(0, 4, 17);
   const aim = V(0, 2.8, -.4);
@@ -325,6 +351,8 @@ function startScene() {
   const projectCenter = new Vector2();
   const roomBounds = new Box3();
   const exhibitBounds = new Box3();
+  const roomInverse = new Matrix4();
+  const roomFrameMatrix = new Matrix4();
   const screenMatrix = new Matrix4();
   const screenCorner = new Matrix4();
   const framingCamera = camera.clone();
@@ -358,7 +386,7 @@ function startScene() {
   const ray = new Raycaster();
   const roomResize = new ResizeObserver(() => {
     if (!roomDisplays[state?.room] || !sceneAvailable || !fieldWidth) return;
-    adjustCamera(true);
+    adjustCamera(state.room !== "about" || motion.matches);
     resume();
   });
   const cameraPreview = createCameraPreview(museum, () => {
@@ -713,20 +741,37 @@ function startScene() {
 
   function frameRoomDisplay() {
     const { slot, frames } = roomDisplays[state.room];
+    const wing = wingDisplays[state.wing];
     const width = slot.offsetWidth;
     const height = slot.offsetHeight;
     view.goalShift = 0;
     if (!width || !height || !fieldHeight) return;
     museum.style.setProperty("--room-scene-end", slot.offsetTop + height + "px");
 
-    const target = state.focused && clicks[state.room].find(pick => pick.slug === state.item);
+    const target = state.focused && state.item !== state.wing &&
+      clicks[state.room].find(pick => pick.slug === state.item);
     roomBounds.makeEmpty();
+    if (wing) {
+      wing.root.updateWorldMatrix(true, true);
+      roomInverse.copy(wing.root.matrixWorld).invert();
+    } else {
+      roomInverse.identity();
+    }
+    function includeFrame(frame) {
+      frame.updateWorldMatrix(true, true);
+      frame.traverse(object => {
+        if (!object.geometry) return;
+        if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
+        roomFrameMatrix.multiplyMatrices(roomInverse, object.matrixWorld);
+        roomBounds.union(exhibitBounds.copy(object.geometry.boundingBox).applyMatrix4(roomFrameMatrix));
+      });
+    }
     if (target) {
-      roomBounds.setFromObject(target.object);
+      includeFrame(target.object);
       roomBounds.expandByVector(V(.78, state.room === "about" ? .35 : .74, .12));
     } else {
-      for (const frame of frames) roomBounds.union(exhibitBounds.setFromObject(frame));
-      roomBounds.min.y = .45;
+      for (const frame of wing?.frames ?? frames) includeFrame(frame);
+      if (state.room === "knowledge") roomBounds.min.y = .45;
     }
 
     // Use a straight-on shot and fit the display inside the space beside the controls.
@@ -737,6 +782,10 @@ function startScene() {
     const distance = Math.max(span.x / (2 * horizontal * .89), span.y / (2 * tangent * .92));
     position.set(center.x, center.y, Math.max(4.55, roomBounds.max.z + distance));
     aim.set(center.x, center.y, center.z);
+    if (wing) {
+      wing.root.localToWorld(position);
+      wing.root.localToWorld(aim);
+    }
     projectCenter.set(2 * (slot.offsetLeft + width / 2) / fieldWidth - 1,
       1 - 2 * (slot.offsetTop + height / 2) / fieldHeight);
     view.goalFov = 2 * Math.atan(tangent * fieldHeight / height) * 180 / Math.PI;
@@ -803,13 +852,14 @@ function startScene() {
   function resize() {
     const { clientWidth, clientHeight } = canvas;
     if (clientWidth < 2 || clientHeight < 2) return;
+    const immediate = !projectApproach && (state?.room !== "about" || !fieldWidth || motion.matches);
     fieldWidth = clientWidth;
     fieldHeight = clientHeight;
     renderer.setPixelRatio(Math.min(devicePixelRatio || 1, fieldWidth < 820 ? 1.3 : 1.65));
     renderer.setSize(clientWidth, clientHeight, false);
     camera.aspect = clientWidth / clientHeight;
-    adjustCamera(!projectApproach);
-    draw(performance.now(), !projectApproach);
+    adjustCamera(immediate);
+    draw(performance.now(), immediate);
   }
 
   function draw(time, force = false) {
@@ -843,6 +893,7 @@ function startScene() {
       pick.object.scale.setScalar(emph ? 1.06 : 1);
     }
     for (const pick of clicks.about) {
+      if (!pick.slug.startsWith("process/")) continue;
       const emph = state.room === "about" && state.item === pick.slug;
       pick.object.position.y = .54 + (emph ? .15 + .045 * Math.sin(t * 1.6) : 0);
     }
@@ -953,7 +1004,21 @@ function startScene() {
       if (hit.wall.slug !== state.wall) return hit.wall;
       return hit.fixture?.slug === state.item ? null : hit.fixture;
     }
-    return clicks[state.room].find(item => ray.intersectObjects(item.object.userData.surfaces, false).length);
+    let closest;
+    let distance = Infinity;
+    for (const item of clicks[state.room]) {
+      const hit = ray.intersectObjects(item.object.userData.surfaces, false)[0];
+      if (hit && hit.distance < distance) {
+        closest = item;
+        distance = hit.distance;
+      }
+    }
+    if (state.room === "about" && closest) {
+      const wing = closest.slug.split("/")[0];
+      if (wing !== state.wing) return { slug: wing };
+      if (closest.slug === state.item) return null;
+    }
+    return closest;
   }
 
   canvas.addEventListener("pointermove", event => {
