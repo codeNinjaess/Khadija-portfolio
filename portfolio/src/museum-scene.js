@@ -725,30 +725,36 @@ function startScene() {
       aim.set(pointerX * .13, 2.23, -.8);
       view.goalShift = 0;
       view.goalFov = fov;
+    } else if (state.room === "work" && !state.exhibit) {
+      let verticalFill = .8;
+      if (fieldHeight) {
+        const controlsBottom = projectHeading.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top;
+        const top = Math.max(fieldHeight * .1, controlsBottom + 12);
+        const bottom = Math.max(fieldHeight * .1, 42);
+        verticalFill = Math.max(.3, 1 - (top + bottom) / fieldHeight);
+        projectCenter.y = (bottom - top) / fieldHeight;
+      }
+      view.goalShift = 0;
+      view.goalFov = currentWall.framePavilion(aspect, verticalFill, position, aim);
     } else if (state.room === "work") {
       const narrow = aspect < .82;
       if (descriptionMount) arrangeDescription();
-      const fixture = state.exhibit && currentWall.fixtures.get(state.item);
-      const target = fixture ? currentWall.wall.worldToLocal(fixture.object.getWorldPosition(world))
-        : V(currentWall.displays.position.x, 2.42, currentWall.displays.position.z);
-      if (!fixture) view.goalFov = 45;
-      const span = (state.wall === "galleries" ? 6.9 : 9.6) * (narrow ? .81 : 1);
+      const fixture = currentWall.fixtures.get(state.item);
       const closeDistance = narrow ? Math.max(5.6, 4.4 / aspect) : 5.6;
-      const dist = fixture ? target.z + closeDistance : Math.max(13.5, span / (Math.tan(Math.PI / 9) * aspect) - 4.1);
-      const parallax = fixture ? 0 : pointerX;
       if (screenMount && fieldWidth && fieldHeight) {
         frameScreen();
       } else {
-        position.copy(currentWall.wall.localToWorld(V(target.x + parallax * .27, fixture ? target.y + .35 : 4.4, dist)));
-        aim.copy(currentWall.wall.localToWorld(V(target.x + parallax * .19, target.y, target.z)));
+        const target = currentWall.wall.worldToLocal(fixture.object.getWorldPosition(world));
+        position.copy(currentWall.wall.localToWorld(V(target.x, target.y + .35, target.z + closeDistance)));
+        aim.copy(currentWall.wall.localToWorld(target));
       }
-      if (fixture && fieldWidth && fieldHeight) {
+      if (fieldWidth && fieldHeight) {
         const defaultShot = projectCameraDefaults[state.item];
         const shot = cameraPreview?.shot(position, aim, currentWall.wall, defaultShot) ?? defaultShot;
         if (shot) applyProjectShot(position, aim, currentWall.wall, shot);
       }
       view.goalShift = 0;
-      if (fixture && state.wall === "galleries" && descriptionMount && fieldWidth && fieldHeight) fitPrototypeStand(fixture.stand);
+      if (state.wall === "galleries" && descriptionMount && fieldWidth && fieldHeight) fitPrototypeStand(fixture.stand);
       if (state.wall !== "devices") view.goalFov = exhibition.constrainEye(position, aim, view.goalFov);
     } else {
       const selected = clicks[state.room].find(pick => pick.slug === state.item);
@@ -935,7 +941,7 @@ function startScene() {
   }
 
   canvas.addEventListener("pointermove", event => {
-    if (!transition && !motion.matches && event.pointerType === "mouse" && !(state?.room === "work" && state.exhibit)) {
+    if (!transition && !motion.matches && event.pointerType === "mouse" && !(state?.room === "work" && currentWall)) {
       const rect = canvas.getBoundingClientRect();
       pointerX = (event.clientX - rect.left) / rect.width * 2 - 1;
       adjustCamera();

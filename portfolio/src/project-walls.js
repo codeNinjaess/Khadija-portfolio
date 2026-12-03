@@ -6,9 +6,18 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { addNameplate } from "./nameplate.js";
 
 const WALLS = {
-  devices: { angle: 0, slugs: ["tamassak", "luqata", "majarat-noor", "tamakkan"] },
-  galleries: { angle: -Math.PI / 2, slugs: ["rehlati", "unibites"] },
-  stands: { angle: Math.PI / 2, slugs: ["movie-cave", "clothing-advice", "robolux", "rawaa-othman", "talaqa"] }
+  devices: {
+    angle: 0, spacing: 4.48, fixtureHalfWidth: 1.77, fixtureFront: 1.47,
+    slugs: ["tamassak", "luqata", "majarat-noor", "tamakkan"]
+  },
+  galleries: {
+    angle: -Math.PI / 2, spacing: 5.65, fixtureHalfWidth: 2.2, fixtureFront: 1.85,
+    slugs: ["rehlati", "unibites"]
+  },
+  stands: {
+    angle: Math.PI / 2, spacing: 3.05, fixtureHalfWidth: .83, fixtureFront: .6,
+    slugs: ["movie-cave", "clothing-advice", "robolux", "rawaa-othman", "talaqa"]
+  }
 };
 
 export function createProjectWalls(root, museum, side, { group, box, pedestal, point, glow, stroke }) {
@@ -121,9 +130,9 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
     stroke(root, [vec(-16, .002, x), vec(16, .002, x)], "#64324a");
   }
 
-  const halfRoomWidth = 11.65;
-  const backOfRoom = -7.7;
-  const frontOfRoom = 8.7;
+  const halfRoomWidth = 14.65;
+  const backOfRoom = -11.5;
+  const frontOfRoom = 12.5;
   const roomDepth = frontOfRoom - backOfRoom;
   const roomCenter = (frontOfRoom + backOfRoom) / 2;
   const wallDepth = -6.1;
@@ -150,7 +159,7 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
   const walls = new Map();
   const roomPicks = [];
   const displayGroups = [];
-  for (const [key, { angle, slugs }] of Object.entries(WALLS)) {
+  for (const [key, { angle, spacing, fixtureHalfWidth, fixtureFront, slugs }] of Object.entries(WALLS)) {
     const wall = group(root);
     wall.rotation.y = angle;
     wall.userData.wall = { slug: key };
@@ -160,10 +169,9 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
     else wall.position.set(key === "galleries" ? halfRoomWidth + wallDepth : -halfRoomWidth - wallDepth, 0, roomCenter);
     backdrop(roomBackdrop, front ? halfRoomWidth * 2 : roomDepth);
     const wallTitle = museum.querySelector('.project-wall-picker [href="#work/' + key + '"]').textContent.trim();
-    const titleX = front ? 0 : 2.1;
     const titleHeight = key === "galleries" ? 5.19 : 4.62;
-    addNameplate(group(roomBackdrop, titleX, titleHeight, -5.89), wallTitle, front ? 4.5 : 4.2, .64, brass, museum);
     const displays = group(wall, key === "stands" ? -1.35 : 0, 0, -4.25);
+    addNameplate(group(roomBackdrop, displays.position.x, titleHeight, -5.89), wallTitle, front ? 4.5 : 4.2, .64, brass, museum);
     roomPicks.push(roomBackdrop, displays);
     displayGroups.push(displays);
     const fixtures = new Map();
@@ -171,7 +179,6 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
     const spot = point("#ff87a5", 155, 24, vec(0, 5.8, .65), wall);
     const focusLight = key === "stands" ? 108 : 178;
     spot.intensity = focusLight;
-    const spacing = key === "devices" ? 4.48 : key === "galleries" ? 5.65 : 3.05;
     slugs.forEach((slug, i) => {
       const position = (i - (slugs.length - 1) / 2) * spacing * side;
       const base = group(displays, position, 0, 0);
@@ -200,9 +207,25 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
       fixtures.set(slug, base.userData.fixture);
     });
     walls.set(key, {
-      wall, displays, fixtures, spot, focusLight,
+      wall, fixtures, spot, focusLight,
       layout(narrow) {
-        for (const entry of positions) entry.base.position.x = entry.position * (narrow ? .76 : 1);
+        const scale = narrow ? .76 : 1;
+        for (const entry of positions) entry.base.position.x = entry.position * scale;
+      },
+      framePavilion(aspect, verticalFill, position, aim) {
+        const halfSpan = Math.abs(positions[0].base.position.x) + fixtureHalfWidth;
+        const front = displays.position.z + fixtureFront;
+        const horizontalFill = .9;
+        const maxVerticalSlope = Math.tan(43 * Math.PI / 180);
+        const depth = Math.max(5.8, front + halfSpan / (horizontalFill * maxVerticalSlope * aspect));
+        const nearDistance = depth - front;
+        const titleDistance = depth + 5.89;
+        // A level camera gives the floor at the fixtures and the wall title equal breathing room.
+        const eyeHeight = (titleHeight + .32) * nearDistance / (nearDistance + titleDistance);
+        const verticalSlope = Math.max(halfSpan / (horizontalFill * nearDistance * aspect), eyeHeight / (verticalFill * nearDistance));
+        position.copy(wall.localToWorld(vec(displays.position.x, eyeHeight, depth)));
+        aim.copy(wall.localToWorld(vec(displays.position.x, eyeHeight, wallDepth)));
+        return 2 * Math.atan(verticalSlope) * 180 / Math.PI;
       }
     });
   }
@@ -224,7 +247,7 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
 
     frameRoom(aspect) {
       const halfFrustum = Math.max(.57, Math.min(1.07, .55 * aspect));
-      const distance = 7.3 + halfRoomWidth / halfFrustum;
+      const distance = backOfRoom + 14.6 + halfRoomWidth / halfFrustum;
       const doorwayDepth = 2.85;
       doorway.position.z = distance - doorwayDepth;
       doorway.scale.x = halfFrustum * doorwayDepth / doorHalfWidth;
