@@ -1,4 +1,25 @@
 # Pairs are ordered Arabic, English.
+ROLE = (
+    "مهندسة برمجيات تبني حلولًا برمجية ذات قيمة مضافة بتقنيات الذكاء الاصطناعي",
+    "Software engineer building software solutions that add value using AI technologies",
+)
+
+COMPLETED_COURSES = (
+    ("مهارات الوكلاء", "Agent skills"),
+    ("تصميم الأنظمة باستخدام LangChain", "System design with LangChain"),
+    ("هندسة الأوامر", "Prompt engineering"),
+)
+
+LEARNING = (
+    "أستكشف التوليد المعزَّز بالاسترجاع وبروتوكول سياق النموذج، وأواصل برنامج الذكاء الاصطناعي في أكاديمية كاوست.",
+    "I’m exploring retrieval-augmented generation and the Model Context Protocol, and continuing KAUST Academy’s AI program.",
+)
+
+EMAIL = "kadijanom@gmail.com"
+WHATSAPP = "https://wa.me/96562281293"
+LINKEDIN = "https://www.linkedin.com/in/khaditheeng/"
+GITHUB = "https://github.com/codeNinjaess"
+
 PROJECTS = [
     {
         "slug": "majarat-noor",

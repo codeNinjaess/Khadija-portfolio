@@ -1,8 +1,9 @@
 """Bilingual exhibition copy and native chapter navigation."""
 from html import escape
 from json import dumps
+from urllib.parse import quote
 
-from content import EXPERIENCE, PHASES, RECOGNITION
+from content import EMAIL, EXPERIENCE, LEARNING, PHASES, RECOGNITION, ROLE, WHATSAPP
 from project_gallery import render_project_gallery
 
 ROOMS = (
@@ -89,6 +90,8 @@ def render_museum(page):
     t, copy = page.t, page.copy
     other = "ar" if page.en else "en"
     switch = page.url("" if page.en else "en/")
+    mode_switch = (f'<a class="museum-mode-switch" href="{page.url(page.stem + "quick/")}">'
+                   f'{t("وضع التصفح السريع", "Quick browsing mode")}</a>')
     lobby_name = t("المدخل", "Entrance")
     here = t("أنت هنا", "You’re here")
     gmail_label = escape(("إرسال رسالة عبر Gmail", "Compose an email in Gmail")[page.en])
@@ -167,15 +170,16 @@ def render_museum(page):
             </a>
           </nav>
         </details>
+        {mode_switch}
         <a class="museum-language" data-language href="{switch}" lang="{other}" hreflang="{other}" dir="auto">{"العربية" if page.en else "English"}</a>
         <div class="museum-contact-links">
-          <a href="https://wa.me/96562281293" target="_blank" rel="noopener noreferrer" aria-label="{t("محادثة عبر واتساب", "Chat on WhatsApp")}" title="WhatsApp">
+          <a href="{WHATSAPP}" target="_blank" rel="noopener noreferrer" aria-label="{t("محادثة عبر واتساب", "Chat on WhatsApp")}" title="WhatsApp">
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M20.8 11.8a8.8 8.8 0 0 1-13.2 7.6L3 20.7l1.3-4.5a8.8 8.8 0 1 1 16.5-4.4Z" stroke="#64e69a" stroke-width="1.7" stroke-linejoin="round"/>
               <path d="M8 7.3c.3-.3 1-.3 1.2.1l1 2c.2.4-.2.8-.6 1.2-.3.4.5 1.4 1.4 2.1.8.7 1.8 1.2 2.1.8.5-.6.8-1.1 1.3-.9l2 1c.4.2.3.6.2 1-.2.9-1.1 1.5-2.2 1.5-2.7-.2-6.4-3.2-7.1-6.1-.3-1.2 0-2 .7-2.7Z" fill="#64e69a"/>
             </svg>
           </a>
-          <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=kadijanom%40gmail.com" target="_blank" rel="noopener noreferrer" aria-label="{gmail_label}" title="Gmail">
+          <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to={quote(EMAIL, safe='')}" target="_blank" rel="noopener noreferrer" aria-label="{gmail_label}" title="Gmail">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 7v12" stroke="#79aaff"/>
               <path d="M20 7v12" stroke="#69d492"/>
@@ -185,6 +189,7 @@ def render_museum(page):
           </a>
         </div>
       </div>
+      {mode_switch}
     </div>
   </header>
   <details class="museum-navigation-tip" data-navigation-tip open hidden>
@@ -200,7 +205,7 @@ def render_museum(page):
       <div class="lobby-copy">
         <p class="museum-kicker"><span></span>{t("ملف أعمالي", "My portfolio")}</p>
         <h1 id="lobby-title" class="museum-title" tabindex="-1">{t("خديجة الأنصاري", "Khadija Al-Ansari")}</h1>
-        <p class="lobby-role">{t("مهندسة برمجيات تبني حلولًا برمجية ذات قيمة مضافة بتقنيات الذكاء الاصطناعي", "Software engineer building software solutions that add value using AI technologies")}</p>
+        <p class="lobby-role">{copy(ROLE)}</p>
       </div>
       <nav class="lobby-doors" aria-label="{t("مداخل المعرض", "Gallery entrances")}">{entrances}</nav>
     </section>
@@ -243,7 +248,7 @@ def render_museum(page):
 {branch_panels}
           <details class="museum-drawer"><summary>{t("ما أتعلمه", "What I’m learning")}</summary>
             <p>{t("أكملت دورات في مهارات الوكلاء، وتصميم الأنظمة باستخدام LangChain، وهندسة الأوامر.", "I completed courses in agent skills, agentic system design with LangChain, and prompt engineering.")}</p>
-            <p>{t("أستكشف التوليد المعزَّز بالاسترجاع وبروتوكول سياق النموذج، وأواصل برنامج الذكاء الاصطناعي في أكاديمية كاوست.", "I’m exploring retrieval-augmented generation and the Model Context Protocol, and continuing KAUST Academy’s AI program.")}</p>
+            <p>{copy(LEARNING)}</p>
           </details>
         </div>
       </div>

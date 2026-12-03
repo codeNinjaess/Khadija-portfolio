@@ -1,5 +1,6 @@
 import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { displayTypography } from "./scene-typography.js";
 
 export function addNameplate(plate, title, width, height, material, museum) {
   plate.add(new Mesh(new RoundedBoxGeometry(width, height, .13, 3, .06), material));
@@ -10,7 +11,9 @@ export function addNameplate(plate, title, width, height, material, museum) {
   const texture = new CanvasTexture(art);
   texture.colorSpace = SRGBColorSpace;
   const rtl = document.documentElement.dir === "rtl";
-  const font = rtl ? '400 112px Amiri, Georgia, serif' : '600 94px Georgia, serif';
+  const { stack, whenLoaded } = displayTypography(rtl);
+  const weight = rtl ? 400 : 600;
+  const font = `${weight} ${rtl ? 112 : 94}px ${stack}`;
 
   function engrave() {
     const gradient = context.createLinearGradient(0, 0, 0, art.height);
@@ -36,10 +39,10 @@ export function addNameplate(plate, title, width, height, material, museum) {
   }
 
   engrave();
-  if (rtl) document.fonts.load(font, title).then(() => {
+  whenLoaded([weight], title, () => {
     engrave();
     museum.dispatchEvent(new Event("museum:surface"));
-  }, () => {});
+  });
   const face = new Mesh(new PlaneGeometry(width - .032, height - .025),
     new MeshBasicMaterial({ map: texture, transparent: true, toneMapped: false }));
   face.position.z = .068;

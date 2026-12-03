@@ -51,6 +51,23 @@
 .museum-language { border-inline-start: 1px solid var(--museum-line); padding-inline-start: clamp(.55rem, 2.1vw, 1.25rem); }
 .museum-header-actions :is(summary, .museum-language):hover,
 .museum-actions-toggle:hover { color: var(--museum-accent); }
+.museum-mode-switch {
+  justify-content: center;
+  padding: .28rem .65rem;
+  border: 1px solid #f4b0c267;
+  border-radius: .62rem;
+  color: var(--museum-text);
+  background: #581d39;
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+}
+.museum-mode-switch:hover { background: #72314c; }
+.museum-header-controls > .museum-mode-switch,
+.museum-ready:not([data-active="lobby"]) .museum-header-actions .museum-mode-switch { display: none; }
+.museum-ready:not([data-active="lobby"]) .museum-header-controls > .museum-mode-switch { display: flex; }
 .museum-actions-toggle {
   justify-content: center;
   min-inline-size: 2.75rem;
@@ -132,11 +149,11 @@
   background: linear-gradient(#7c3a52a6, #351724d9);
 }
 .map-room strong {
-  font: 600 clamp(.83rem, 2.75vw, 1.08rem)/1.14 Georgia, serif;
+  font: 600 clamp(.83rem, 2.75vw, 1.08rem)/1.14 var(--museum-display-latin);
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-html[lang="ar"] .map-room strong { font: 400 clamp(1rem, 4vw, 1.35rem)/1.04 Amiri, serif; }
+html[lang="ar"] .map-room strong { font: 400 clamp(1rem, 4vw, 1.35rem)/1.04 var(--museum-display-arabic); }
 .map-doorway {
   position: relative;
   inline-size: 1.75rem;
@@ -310,7 +327,7 @@ html[lang="en"] .museum-kicker { letter-spacing: .1em; text-transform: uppercase
   box-shadow: 0 0 .7rem #ff3a74;
 }
 .museum-title {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--museum-display-latin);
   font-weight: 400;
   font-style: italic;
   font-size: clamp(2.3rem, 6.15vw, 5.75rem);
@@ -321,7 +338,7 @@ html[lang="en"] .museum-kicker { letter-spacing: .1em; text-transform: uppercase
   margin: .12em 0;
 }
 html[lang="ar"] .museum-title {
-  font-family: Amiri, "Noto Sans Arabic", Dubai, serif;
+  font-family: var(--museum-display-arabic);
   font-style: normal;
   font-weight: 400;
   letter-spacing: normal;
@@ -552,6 +569,31 @@ html[lang="ar"] .museum-ready[data-active="lobby"] .lobby .museum-title { font-s
 @media (max-width: 350px) {
   .museum-ready .museum-header-actions { gap: 0 .28rem; padding-inline: .35rem; }
   .museum-contact-links a { inline-size: 2.4rem; }
+}
+@media (max-width: 620px) {
+  .museum-ready:not([data-active="lobby"]) .museum-header-actions {
+    position: absolute;
+    inset-block-start: calc(100% + .35rem);
+    inset-inline-end: clamp(.6rem, 3vw, var(--museum-edge));
+    max-inline-size: calc(100% - 1.2rem);
+    flex-wrap: wrap;
+  }
+  .museum-ready:not([data-active="lobby"]) .museum-directory {
+    inset-inline-end: 0;
+    max-block-size: calc(100svh - var(--museum-gallery-header, 4.5rem) - 5rem);
+  }
+}
+@media (max-width: 385px) {
+  .museum-ready[data-active="lobby"] .museum-map summary { inline-size: 2.35rem; justify-content: center; }
+  .museum-ready[data-active="lobby"] .map-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .museum-ready[data-active="lobby"] .museum-mode-switch { font-size: .8rem; }
 }
 @media (max-width: 480px) {
   .museum-ready:not([data-active="lobby"]) .museum-header { padding-inline: clamp(.6rem, 3vw, var(--museum-edge)); }

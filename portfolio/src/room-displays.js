@@ -1,4 +1,5 @@
 import { CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from "three";
+import { displayTypography } from "./scene-typography.js";
 
 export function addDisplayFace(parent, museum, display, width, height, depth, light = false) {
   const canvas = document.createElement("canvas");
@@ -9,7 +10,8 @@ export function addDisplayFace(parent, museum, display, width, height, depth, li
   texture.colorSpace = SRGBColorSpace;
   texture.anisotropy = 4;
   const ar = document.documentElement.dir === "rtl";
-  const family = ar ? "Amiri, Georgia, serif" : "Georgia, serif";
+  const { stack, whenLoaded } = displayTypography(ar);
+  const titleWeight = ar ? 400 : 600;
   const image = display.image ? new Image() : null;
   const { width: w, height: h } = canvas;
 
@@ -44,10 +46,10 @@ export function addDisplayFace(parent, museum, display, width, height, depth, li
     const compact = h < 550;
     const archive = h > w * 1.9;
     const titleSize = (archive ? 104 : compact ? 64 : 84) * (ar ? 1.18 : 1);
-    const titleFont = `${ar ? 400 : 600} ${titleSize}px ${family}`;
+    const titleFont = `${titleWeight} ${titleSize}px ${stack}`;
     const title = lines(display.title, titleFont);
     const bodySize = (archive ? 77 : compact ? 44 : 54) * (ar ? 1.19 : 1);
-    const bodyFont = `400 ${bodySize}px ${family}`;
+    const bodyFont = `400 ${bodySize}px ${stack}`;
     const body = display.lines.map(line => lines(line, bodyFont));
     const titleStep = titleSize * (ar ? .85 : .94);
     const bodyStep = bodySize * (ar ? .89 : 1.09);
@@ -93,7 +95,7 @@ export function addDisplayFace(parent, museum, display, width, height, depth, li
   }
 
   paint();
-  if (ar) document.fonts.load("400 68px Amiri", display.title + display.lines.join("")).then(refresh, () => {});
+  whenLoaded(ar ? [400] : [400, titleWeight], [display.title, ...display.lines].join(" "), refresh);
   if (image) {
     image.onload = refresh;
     image.src = display.image;

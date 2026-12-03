@@ -171,7 +171,7 @@ a.project-plaque:hover, a.project-plaque[aria-current] { border-color: #ff9cbb; 
 }
 .project-caption h3 {
   margin: .08rem 0 .25rem;
-  font: italic 400 clamp(1.55rem, 4.1vw, 3.45rem)/1.09 Georgia, serif;
+  font: italic 400 clamp(1.55rem, 4.1vw, 3.45rem)/1.09 var(--museum-display-latin);
   text-wrap: balance;
 }
 .has-scene .project-caption {
@@ -196,7 +196,7 @@ a.project-plaque:hover, a.project-plaque[aria-current] { border-color: #ff9cbb; 
 .has-scene .project-summary {
   margin: 0;
   color: #fff1d9;
-  font-family: Georgia, serif;
+  font-family: var(--museum-display-latin);
   font-size: clamp(1.17rem, 2.05vw, 2.05rem);
   font-weight: 400;
   line-height: 1.3;
@@ -206,15 +206,15 @@ a.project-plaque:hover, a.project-plaque[aria-current] { border-color: #ff9cbb; 
   text-shadow: 0 2px 3px #170810, 0 3px 12px #170810;
 }
 html[lang="ar"] .has-scene .project-summary {
-  font-family: Amiri, "Noto Sans Arabic", serif;
+  font-family: var(--museum-display-arabic);
   font-size: clamp(1.42rem, 2.65vw, 2.55rem);
   line-height: 1.17;
 }
 .has-scene [data-description-gap] .project-summary { font-size: clamp(1.1rem, 1.65vw, 1.5rem); }
 html[lang="ar"] .has-scene [data-description-gap] .project-summary { font-size: clamp(1.4rem, 2.1vw, 1.95rem); }
-html[lang="ar"] .has-scene .project-summary bdi { font-family: Georgia, serif; font-size: .79em; }
+html[lang="ar"] .has-scene .project-summary bdi { font-family: var(--museum-display-latin); font-size: .79em; }
 html[lang="ar"] .project-caption h3 {
-  font-family: Amiri, "Noto Sans Arabic", serif;
+  font-family: var(--museum-display-arabic);
   font-style: normal;
   line-height: 1.21;
 }
