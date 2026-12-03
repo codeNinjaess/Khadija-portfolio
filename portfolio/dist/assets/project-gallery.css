@@ -42,7 +42,8 @@
   gap: .5rem 1rem;
   z-index: 2;
 }
-.has-scene .project-heading { justify-content: flex-end; }
+.has-scene .project-heading { pointer-events: auto; }
+.has-scene :is(.project-wall-picker, .project-room-link) { display: none; }
 .project-room-link {
   display: inline-flex;
   align-items: center;

@@ -62,6 +62,16 @@ def render_room_stage(page, displays):
     return f'<div class="room-stage" aria-hidden="true" data-displays="{exhibit_data(page, displays)}"></div>'
 
 
+def render_room_navigation(page):
+    t = page.t
+    return f"""<nav class="room-navigation" data-room-navigation dir="ltr" aria-label="{t('التنقل داخل الغرفة', 'Room navigation')}"
+  data-overview-label="{t('عرض الغرفة كاملة', 'Room overview')}" data-lobby-label="{t('العودة إلى اللوبي', 'Return to the lobby')}" hidden>
+  <a data-room-direction="left" data-route hidden><span aria-hidden="true"></span></a>
+  <a data-room-direction="back" data-route hidden><span aria-hidden="true"></span></a>
+  <a data-room-direction="right" data-route hidden><span aria-hidden="true"></span></a>
+</nav>"""
+
+
 def render_museum(page):
     t, copy = page.t, page.copy
     other = "ar" if page.en else "en"
@@ -119,43 +129,43 @@ def render_museum(page):
         for slug, label in zip(archive_slugs, archive_labels, strict=True)
     )
 
+    room_navigation = render_room_navigation(page)
     return f"""
 <a class="skip" href="#main">{t("انتقل إلى المحتوى", "Skip to content")}</a>
 <div class="museum" data-museum>
   <header class="museum-header">
     <a class="museum-brand" href="#lobby" data-route>{page.logo()}</a>
     <div class="museum-header-controls">
-      <a class="museum-back" href="#lobby" data-back data-route hidden>{t("العودة", "Back")}</a>
       <button class="museum-actions-toggle" type="button" aria-label="{t("القائمة الرئيسية", "Main menu")}" aria-controls="museum-header-actions" aria-expanded="false" hidden>
         <span aria-hidden="true"></span>
       </button>
-    </div>
-    <div class="museum-header-actions" id="museum-header-actions">
-      <details class="museum-map">
-        <summary><span class="map-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{t("خريطة المعرض", "Gallery map")}<span class="map-disclosure" aria-hidden="true"></span></summary>
-        <nav class="museum-directory" aria-label="{t("خريطة المعرض", "Gallery map")}">
-          <div class="map-galleries">{map_rooms}</div>
-          <a class="map-entrance" href="#lobby" data-route>
-            <strong>{lobby_name}</strong><span class="map-here" aria-hidden="true">{here}</span>
+      <div class="museum-header-actions" id="museum-header-actions">
+        <details class="museum-map">
+          <summary><span class="map-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="map-label">{t("خريطة المعرض", "Gallery map")}</span></summary>
+          <nav class="museum-directory" aria-label="{t("خريطة المعرض", "Gallery map")}">
+            <div class="map-galleries">{map_rooms}</div>
+            <a class="map-entrance" href="#lobby" data-route>
+              <strong>{lobby_name}</strong><span class="map-here" aria-hidden="true">{here}</span>
+            </a>
+          </nav>
+        </details>
+        <a class="museum-language" data-language href="{switch}" lang="{other}" hreflang="{other}" dir="auto">{"العربية" if page.en else "English"}</a>
+        <div class="museum-contact-links">
+          <a href="https://wa.me/96562281293" target="_blank" rel="noopener noreferrer" aria-label="{t("محادثة عبر واتساب", "Chat on WhatsApp")}" title="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20.8 11.8a8.8 8.8 0 0 1-13.2 7.6L3 20.7l1.3-4.5a8.8 8.8 0 1 1 16.5-4.4Z" stroke="#64e69a" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="M8 7.3c.3-.3 1-.3 1.2.1l1 2c.2.4-.2.8-.6 1.2-.3.4.5 1.4 1.4 2.1.8.7 1.8 1.2 2.1.8.5-.6.8-1.1 1.3-.9l2 1c.4.2.3.6.2 1-.2.9-1.1 1.5-2.2 1.5-2.7-.2-6.4-3.2-7.1-6.1-.3-1.2 0-2 .7-2.7Z" fill="#64e69a"/>
+            </svg>
           </a>
-        </nav>
-      </details>
-      <a class="museum-language" data-language href="{switch}" lang="{other}" hreflang="{other}" dir="auto">{"العربية" if page.en else "English"}</a>
-      <div class="museum-contact-links">
-        <a href="https://wa.me/96562281293" target="_blank" rel="noopener noreferrer" aria-label="{t("محادثة عبر واتساب", "Chat on WhatsApp")}" title="WhatsApp">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M20.8 11.8a8.8 8.8 0 0 1-13.2 7.6L3 20.7l1.3-4.5a8.8 8.8 0 1 1 16.5-4.4Z" stroke="#64e69a" stroke-width="1.7" stroke-linejoin="round"/>
-            <path d="M8 7.3c.3-.3 1-.3 1.2.1l1 2c.2.4-.2.8-.6 1.2-.3.4.5 1.4 1.4 2.1.8.7 1.8 1.2 2.1.8.5-.6.8-1.1 1.3-.9l2 1c.4.2.3.6.2 1-.2.9-1.1 1.5-2.2 1.5-2.7-.2-6.4-3.2-7.1-6.1-.3-1.2 0-2 .7-2.7Z" fill="#64e69a"/>
-          </svg>
-        </a>
-        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=kadijanom%40gmail.com" target="_blank" rel="noopener noreferrer" aria-label="{gmail_label}" title="Gmail">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 7v12" stroke="#79aaff"/>
-            <path d="M20 7v12" stroke="#69d492"/>
-            <path d="M4 11V6l8 6 8-6v5" stroke="#ff7269"/>
-            <path d="M20 6v5" stroke="#ffd36a"/>
-          </svg>
-        </a>
+          <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=kadijanom%40gmail.com" target="_blank" rel="noopener noreferrer" aria-label="{gmail_label}" title="Gmail">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 7v12" stroke="#79aaff"/>
+              <path d="M20 7v12" stroke="#69d492"/>
+              <path d="M4 11V6l8 6 8-6v5" stroke="#ff7269"/>
+              <path d="M20 6v5" stroke="#ffd36a"/>
+            </svg>
+          </a>
+        </div>
       </div>
     </div>
   </header>
@@ -169,11 +179,12 @@ def render_museum(page):
       </div>
       <nav class="lobby-doors" aria-label="{t("مداخل المعرض", "Gallery entrances")}">{entrances}</nav>
     </section>
-{render_project_gallery(page)}
+{render_project_gallery(page, room_navigation)}
     <section id="about" class="museum-room" data-room="about" aria-labelledby="about-title">
       <div class="museum-panel">
         <div class="room-heading">
           <h2 id="about-title" class="museum-title" tabindex="-1">{copy(ROOMS[1][1])}</h2>
+          {room_navigation}
           <nav class="exhibit-choices experience-wings" aria-label="{t("أجنحة الغرفة", "Room wings")}">
             <a class="experience-room-link" href="#about" data-route>{t("عرض الغرفة", "Room view")}</a>{wing_tabs}
           </nav>
@@ -199,6 +210,7 @@ def render_museum(page):
         <div class="room-heading">
           <p class="museum-kicker">{t("شجرة المعرفة", "The knowledge tree")}</p>
           <h2 id="knowledge-title" class="museum-title" tabindex="-1">{t("المعرفة والأدوات", "Knowledge & tools")}</h2>
+          {room_navigation}
           <nav class="exhibit-choices branch-choices" aria-label="{t("فروع شجرة المعرفة", "Knowledge tree branches")}">{branch_tabs}</nav>
         </div>
         <div class="room-details">

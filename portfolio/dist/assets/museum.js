@@ -5,11 +5,28 @@
   const mapTrigger = map.querySelector("summary");
   const language = museum.querySelector("[data-language]");
   const languageTarget = language.getAttribute("href");
-  const back = museum.querySelector("[data-back]");
   const main = museum.querySelector("main");
   const header = museum.querySelector(".museum-header");
   const actions = header.querySelector(".museum-header-actions");
   const actionsToggle = header.querySelector(".museum-actions-toggle");
+  const canvas = museum.querySelector(".museum-canvas");
+  // Physical left-to-right order, shared by the Arabic and English scenes.
+  const wings = {
+    work: ["stands", "devices", "galleries"],
+    about: ["experience", "process"],
+    knowledge: ["design", "engineering", "research"]
+  };
+  const wingLabels = new Map([...museum.querySelectorAll(
+    ".project-wall-picker a, .experience-wings a, .branch-choices a"
+  )].map(link => [link.getAttribute("href"), link.textContent.trim()]));
+  const gestureThreshold = 48;
+  const wheelIdleTime = 350;
+  let drag;
+  let suppressCanvasClick = false;
+  let wheelX = 0;
+  let wheelY = 0;
+  let wheelTime = -Infinity;
+  let wheelHandled = false;
   let active;
   let previousRoom;
   let previousWorkView;
@@ -57,9 +74,8 @@
       item.hidden = item.dataset.detail !== active.item && item.dataset.detail !== active.wing &&
         !(active.exhibit && item.dataset.detail === active.wall);
     }
-    back.hidden = inLobby;
 
-    for (const link of museum.querySelectorAll("a[data-route]")) {
+    for (const link of museum.querySelectorAll("a[data-route]:not([data-room-direction])")) {
       const [room, ...path] = link.getAttribute("href").slice(1).split("/");
       const item = path.join("/");
       const roomLink = !item && (!link.classList.contains("project-room-link") || !active.wall) &&
@@ -71,6 +87,7 @@
       }
     }
 
+    if (!inLobby) updateRoomNavigation();
     language.href = languageTarget + (active.key === "lobby" ? "" : location.hash);
     if (focus && changedRoom) active.room.querySelector("h1, h2").focus({ preventScroll: true });
     if (changedRoom || changedWorkView || changedWing) window.scrollTo({ top: 0, behavior: "instant" });
@@ -80,6 +97,43 @@
     museum.dispatchEvent(new CustomEvent("museum:state", {
       detail: sceneState()
     }));
+  }
+
+  function navigationTarget(direction) {
+    const order = wings[active.key];
+    if (!order) return;
+    const current = active.wall || active.wing || (active.explicit ? active.item : undefined);
+    const index = order.indexOf(current);
+    if (direction === "back") return index < 0 ? "#lobby" : "#" + active.key;
+    const next = index < 0
+      ? order[direction === "left" ? 0 : order.length - 1]
+      : order[index + (direction === "left" ? -1 : 1)];
+    return next && "#" + active.key + "/" + next;
+  }
+
+  function updateRoomNavigation() {
+    const nav = active.room.querySelector("[data-room-navigation]");
+    const focusedArrow = nav.contains(document.activeElement) ? document.activeElement : null;
+    for (const arrow of nav.querySelectorAll("[data-room-direction]")) {
+      const target = navigationTarget(arrow.dataset.roomDirection);
+      arrow.hidden = !target;
+      if (!target) {
+        arrow.removeAttribute("href");
+        continue;
+      }
+      const label = wingLabels.get(target) || (target === "#lobby" ? nav.dataset.lobbyLabel : nav.dataset.overviewLabel);
+      arrow.href = target;
+      arrow.setAttribute("aria-label", label);
+      arrow.title = label;
+    }
+    nav.hidden = false;
+    if (focusedArrow?.hidden) nav.querySelector('[data-room-direction="back"]').focus({ preventScroll: true });
+  }
+
+  function followGesture(dx, dy) {
+    const direction = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : "back";
+    const target = navigationTarget(direction);
+    if (target) navigate(target);
   }
 
   function setActionsExpanded(expanded) {
@@ -132,6 +186,53 @@
     navigate(link.getAttribute("href"));
   });
   museum.addEventListener("museum:pick", event => navigate("#" + event.detail, true));
+  museum.addEventListener("pointerdown", () => {
+    suppressCanvasClick = false;
+  }, true);
+  canvas.addEventListener("pointerdown", event => {
+    if (!event.isPrimary) {
+      drag = undefined;
+      return;
+    }
+    if (event.button !== 0 || active.key === "lobby" || !museum.classList.contains("has-scene")) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, hash: location.hash };
+  });
+  window.addEventListener("pointerup", event => {
+    if (drag?.id !== event.pointerId) return;
+    const dx = drag.x - event.clientX;
+    const dy = drag.y - event.clientY;
+    const sameView = drag.hash === location.hash;
+    drag = undefined;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < gestureThreshold) return;
+    suppressCanvasClick = true;
+    if (sameView) followGesture(dx, dy);
+  });
+  window.addEventListener("pointercancel", event => {
+    if (drag?.id === event.pointerId) drag = undefined;
+  });
+  canvas.addEventListener("click", event => {
+    if (!suppressCanvasClick || event.detail === 0) return;
+    suppressCanvasClick = false;
+    event.stopImmediatePropagation();
+  }, true);
+  canvas.addEventListener("wheel", event => {
+    if (active.key === "lobby" || event.ctrlKey || !museum.classList.contains("has-scene")) return;
+    if (event.cancelable) event.preventDefault();
+    if (event.timeStamp - wheelTime > wheelIdleTime) {
+      wheelX = 0;
+      wheelY = 0;
+      wheelHandled = false;
+    }
+    wheelTime = event.timeStamp;
+    // Ignore the trackpad's momentum until the next gesture.
+    if (wheelHandled) return;
+    const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? canvas.clientHeight : 1;
+    wheelX += event.deltaX * units;
+    wheelY += event.deltaY * units;
+    if (Math.max(Math.abs(wheelX), Math.abs(wheelY)) < gestureThreshold) return;
+    wheelHandled = true;
+    followGesture(wheelX, wheelY);
+  }, { passive: false });
   window.addEventListener("popstate", () => render({ focus: true }));
   window.addEventListener("hashchange", () => {
     render({ focus: true });

@@ -176,7 +176,7 @@ def wall_overview(page, wall, slugs):
 </div>"""
 
 
-def render_project_gallery(page):
+def render_project_gallery(page, room_navigation):
     t, copy = page.t, page.copy
     nav = "".join(f'<a href="#work/{wall}" data-route>{copy(name)}</a>' for wall, name, _ in WALLS)
     displays = "".join(
@@ -188,6 +188,7 @@ def render_project_gallery(page):
 <section id="work" class="museum-room project-gallery" data-room="work" aria-labelledby="work-title">
   <div class="project-heading">
     <h2 id="work-title" class="museum-title projects-title" tabindex="-1">{t("المشاريع", "Projects")}</h2>
+    {room_navigation}
     <a class="project-room-link" href="#work" data-route>{t("عرض الغرفة", "Room view")}</a>
     <nav class="project-wall-picker" aria-label="{t("جدران المتحف", "Museum walls")}">{nav}</nav>
   </div>
