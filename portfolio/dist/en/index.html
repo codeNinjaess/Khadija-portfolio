@@ -23,10 +23,14 @@
 <div class="museum" data-museum>
   <header class="museum-header">
     <a class="museum-brand" href="#lobby" data-route><img src="../assets/logo-cream-300.webp" alt="Khadija Al-Ansari" width="300" height="111"></a>
-    <div class="museum-header-actions">
+    <div class="museum-header-controls">
       <a class="museum-back" href="#lobby" data-back data-route hidden>Back</a>
-      <a class="lobby-action" href="#experience" data-route>Experience</a>
-      <a class="lobby-action" href="#contact" data-route>Contact</a>
+      <button class="museum-actions-toggle" type="button" aria-label="Main menu" aria-controls="museum-header-actions" aria-expanded="false" hidden>
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="museum-header-actions" id="museum-header-actions">
+      <a class="museum-experience" href="#experience" data-route>Experience</a>
       <details class="museum-map">
         <summary><span class="map-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Gallery map<span class="map-disclosure" aria-hidden="true"></span></summary>
         <nav class="museum-directory" aria-label="Gallery map">
@@ -34,10 +38,26 @@
           <a class="map-entrance" href="#lobby" data-route>
             <strong>Entrance</strong><span class="map-here" aria-hidden="true">You’re here</span>
           </a>
-          <div class="map-shortcuts"><a href="#experience" title="Research and practice" data-route><strong>Experience</strong><span class="map-here" aria-hidden="true">You’re here</span></a><a href="#contact" title="Start a conversation" data-route><strong>Contact</strong><span class="map-here" aria-hidden="true">You’re here</span></a></div>
+          <div class="map-shortcuts"><a href="#experience" title="Research and practice" data-route><strong>Experience</strong><span class="map-here" aria-hidden="true">You’re here</span></a></div>
         </nav>
       </details>
       <a class="museum-language" data-language href="../index.html" lang="ar" hreflang="ar" dir="auto">العربية</a>
+      <div class="museum-contact-links">
+        <a href="https://wa.me/96562281293" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="WhatsApp">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.8 11.8a8.8 8.8 0 0 1-13.2 7.6L3 20.7l1.3-4.5a8.8 8.8 0 1 1 16.5-4.4Z" stroke="#64e69a" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M8 7.3c.3-.3 1-.3 1.2.1l1 2c.2.4-.2.8-.6 1.2-.3.4.5 1.4 1.4 2.1.8.7 1.8 1.2 2.1.8.5-.6.8-1.1 1.3-.9l2 1c.4.2.3.6.2 1-.2.9-1.1 1.5-2.2 1.5-2.7-.2-6.4-3.2-7.1-6.1-.3-1.2 0-2 .7-2.7Z" fill="#64e69a"/>
+          </svg>
+        </a>
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=kadijanom%40gmail.com" target="_blank" rel="noopener noreferrer" aria-label="Compose an email in Gmail" title="Gmail">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7v12" stroke="#79aaff"/>
+            <path d="M20 7v12" stroke="#69d492"/>
+            <path d="M4 11V6l8 6 8-6v5" stroke="#ff7269"/>
+            <path d="M20 6v5" stroke="#ffd36a"/>
+          </svg>
+        </a>
+      </div>
     </div>
   </header>
   <main id="main" tabindex="-1" class="museum-main">
@@ -397,26 +417,7 @@
 </section>
         </div>
       </div>
-      <div class="room-stage" aria-hidden="true" data-displays="[{&quot;title&quot;: &quot;Naseej AI Lab&quot;, &quot;lines&quot;: [&quot;AI Engineering Intern&quot;, &quot;OCR research and product evaluation&quot;, &quot;Since September 2026 · Riyadh&quot;]}, {&quot;title&quot;: &quot;Arees&quot;, &quot;lines&quot;: [&quot;Software Engineering Intern&quot;, &quot;Rawaa Othman website · Figma and WordPress&quot;, &quot;June–August 2026 · Medina&quot;]}, {&quot;title&quot;: &quot;OCR research&quot;, &quot;lines&quot;: [&quot;Arabic · English · French&quot;, &quot;Detection · Text and equations&quot;]}, {&quot;title&quot;: &quot;King Saud University&quot;, &quot;lines&quot;: [&quot;BSc in Software Engineering with honors · 2026&quot;]}, {&quot;title&quot;: &quot;Second place · AtharTech&quot;, &quot;lines&quot;: [&quot;Team Tamassak&quot;], &quot;image&quot;: &quot;../assets/projects/tamassak/gameplay-poster.webp&quot;}]"></div>
-    </section>
-    <section id="contact" class="museum-room" data-room="contact" aria-labelledby="contact-title">
-      <div class="museum-panel">
-        <div class="room-heading">
-          <p class="museum-kicker">Contact · Riyadh</p>
-          <h2 id="contact-title" class="museum-title" tabindex="-1">Let’s build something.</h2>
-          <div class="museum-contact">
-            <a class="museum-cta" href="https://www.linkedin.com/in/khaditheeng/" lang="en" dir="ltr">LinkedIn</a>
-            <a class="museum-cta" href="https://github.com/codeNinjaess" lang="en" dir="ltr">GitHub</a>
-          </div>
-        </div>
-        <div class="room-details">
-          <p class="room-intro">For professional opportunities and collaborations, reach out on LinkedIn.</p>
-          <details class="museum-drawer"><summary>Beyond tech</summary>
-            <p>I enjoy games, 3D design, and robotics. In quieter moments, I read novels, write stories, and enjoy working through Arabic grammar.</p>
-          </details>
-        </div>
-      </div>
-      <div class="room-stage" aria-hidden="true" data-displays="[{&quot;title&quot;: &quot;Khadija Al-Ansari&quot;, &quot;lines&quot;: [&quot;Software engineering · Riyadh&quot;, &quot;LinkedIn   /   GitHub&quot;]}]"></div>
+      <div class="room-stage" aria-hidden="true" data-displays="[{&quot;title&quot;: &quot;Naseej AI Lab&quot;, &quot;lines&quot;: [&quot;AI Engineering Intern&quot;, &quot;OCR research and product evaluation&quot;, &quot;Since September 2026 · Riyadh&quot;]}, {&quot;title&quot;: &quot;Arees&quot;, &quot;lines&quot;: [&quot;Software Engineering Intern&quot;, &quot;Rawaa Othman website · Figma and WordPress&quot;, &quot;June–August 2026 · Medina&quot;]}, {&quot;title&quot;: &quot;King Saud University&quot;, &quot;lines&quot;: [&quot;BSc in Software Engineering with honors · 2026&quot;]}, {&quot;title&quot;: &quot;Second place · AtharTech&quot;, &quot;lines&quot;: [&quot;Team Tamassak&quot;], &quot;image&quot;: &quot;../assets/projects/tamassak/gameplay-poster.webp&quot;}]"></div>
     </section>
   </main>
 </div>

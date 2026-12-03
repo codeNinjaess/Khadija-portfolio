@@ -8,6 +8,8 @@
   const back = museum.querySelector("[data-back]");
   const main = museum.querySelector("main");
   const header = museum.querySelector(".museum-header");
+  const actions = header.querySelector(".museum-header-actions");
+  const actionsToggle = header.querySelector(".museum-actions-toggle");
   let active;
   let previousRoom;
   let previousWorkView;
@@ -30,15 +32,21 @@
     const changedRoom = previousRoom !== active.key;
     const workView = active.exhibit ? "exhibit" : active.wall ? "wall" : "room";
     const changedWorkView = active.key === "work" && previousWorkView !== workView;
-    if (changedRoom || changedWorkView) map.open = false;
+    const inLobby = active.key === "lobby";
     museum.dataset.active = active.key;
+    actionsToggle.hidden = inLobby;
+    if (changedRoom || changedWorkView) {
+      const restoreToggle = !changedRoom && !inLobby && actions.contains(document.activeElement);
+      setActionsExpanded(false);
+      if (restoreToggle) actionsToggle.focus({ preventScroll: true });
+    }
     museum.dataset.workView = workView;
     museum.dataset.workWall = active.wall || "";
     for (const room of rooms.values()) room.hidden = room !== active.room;
     for (const item of active.items) {
       item.hidden = item.dataset.detail !== active.item && !(active.exhibit && item.dataset.detail === active.wall);
     }
-    back.hidden = active.key === "lobby";
+    back.hidden = inLobby;
 
     for (const link of museum.querySelectorAll("a[data-route]")) {
       const [room, item] = link.getAttribute("href").slice(1).split("/");
@@ -58,6 +66,12 @@
     museum.dispatchEvent(new CustomEvent("museum:state", {
       detail: sceneState()
     }));
+  }
+
+  function setActionsExpanded(expanded) {
+    actionsToggle.setAttribute("aria-expanded", String(expanded));
+    actions.hidden = museum.dataset.active !== "lobby" && !expanded;
+    if (!expanded) map.open = false;
   }
 
   function navigate(hash, overlay = false) {
@@ -110,6 +124,7 @@
     event.preventDefault();
     main.focus({ preventScroll: true });
   });
+  actionsToggle.addEventListener("click", () => setActionsExpanded(actions.hidden));
   mapTrigger.addEventListener("keydown", event => {
     if (event.key !== "ArrowDown") return;
     event.preventDefault();
@@ -121,14 +136,24 @@
     if (map.open && event.relatedTarget && !map.contains(event.relatedTarget)) map.open = false;
   });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && map.open) {
-      event.preventDefault();
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (map.open) {
       map.open = false;
       mapTrigger.focus({ preventScroll: true });
+    } else if (!actionsToggle.hidden && !actions.hidden) {
+      setActionsExpanded(false);
+      actionsToggle.focus({ preventScroll: true });
+    } else {
+      return;
     }
+    event.preventDefault();
   });
   document.addEventListener("click", event => {
     if (map.open && !map.contains(event.target)) map.open = false;
+    if (!actionsToggle.hidden && !actions.hidden &&
+        !actions.contains(event.target) && !actionsToggle.contains(event.target)) {
+      setActionsExpanded(false);
+    }
   });
 
   museum.classList.add("museum-ready");

@@ -10,7 +10,6 @@ ROOMS = (
     ("about", ("كيف أعمل؟", "How I work"), ("من الفكرة إلى الاختبار", "From idea to test")),
     ("knowledge", ("المعرفة والأدوات", "Knowledge & tools"), ("مهارات متصلة بالممارسة", "Skills in practice")),
     ("experience", ("الخبرة", "Experience"), ("البحث والخبرة العملية", "Research and practice")),
-    ("contact", ("تواصل", "Contact"), ("لنبدأ محادثة", "Start a conversation")),
 )
 
 BRANCHES = (
@@ -53,12 +52,13 @@ def render_room_stage(page, displays):
     return f'<div class="room-stage" aria-hidden="true" data-displays="{escape(dumps(data, ensure_ascii=False))}"></div>'
 
 
-def render_museum(page, linkedin, github):
+def render_museum(page):
     t, copy = page.t, page.copy
     other = "ar" if page.en else "en"
     switch = page.url("" if page.en else "en/")
     lobby_name = t("المدخل", "Entrance")
     here = t("أنت هنا", "You’re here")
+    gmail_label = escape(("إرسال رسالة عبر Gmail", "Compose an email in Gmail")[page.en])
     map_rooms = "".join(
         f'<a class="map-room map-room-{slug}" href="#{slug}" title="{escape(t(*line))}" data-route>'
         f'<span class="map-doorway" aria-hidden="true"></span><strong>{copy(title)}</strong>'
@@ -102,18 +102,8 @@ def render_museum(page, linkedin, github):
     archive_stage = render_room_stage(page, [
         (EXPERIENCE[0][0], [EXPERIENCE[0][1], ("بحث التعرّف الضوئي وتقييم المنتجات", "OCR research and product evaluation"), EXPERIENCE[0][2]]),
         (EXPERIENCE[1][0], [EXPERIENCE[1][1], ("موقع رِواء عثمان · Figma وWordPress", "Rawaa Othman website · Figma and WordPress"), EXPERIENCE[1][2]]),
-        (("التعرّف الضوئي", "OCR research"), [
-            ("العربية · الإنجليزية · الفرنسية", "Arabic · English · French"),
-            ("الكشف · قراءة النص والمعادلات", "Detection · Text and equations"),
-        ]),
         (RECOGNITION[0][0], [RECOGNITION[0][1]]),
         (RECOGNITION[1][0], [("فريق تمسّك", "Team Tamassak")], "projects/tamassak/gameplay-poster.webp"),
-    ])
-    contact_stage = render_room_stage(page, [
-        (("خديجة الأنصاري", "Khadija Al-Ansari"), [
-            ("هندسة البرمجيات · الرياض", "Software engineering · Riyadh"),
-            ("LinkedIn   /   GitHub", "LinkedIn   /   GitHub"),
-        ]),
     ])
 
     return f"""
@@ -121,10 +111,14 @@ def render_museum(page, linkedin, github):
 <div class="museum" data-museum>
   <header class="museum-header">
     <a class="museum-brand" href="#lobby" data-route>{page.logo()}</a>
-    <div class="museum-header-actions">
+    <div class="museum-header-controls">
       <a class="museum-back" href="#lobby" data-back data-route hidden>{t("العودة", "Back")}</a>
-      <a class="lobby-action" href="#experience" data-route>{t("الخبرة", "Experience")}</a>
-      <a class="lobby-action" href="#contact" data-route>{t("تواصل", "Contact")}</a>
+      <button class="museum-actions-toggle" type="button" aria-label="{t("القائمة الرئيسية", "Main menu")}" aria-controls="museum-header-actions" aria-expanded="false" hidden>
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="museum-header-actions" id="museum-header-actions">
+      <a class="museum-experience" href="#experience" data-route>{t("الخبرة", "Experience")}</a>
       <details class="museum-map">
         <summary><span class="map-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span>{t("خريطة المعرض", "Gallery map")}<span class="map-disclosure" aria-hidden="true"></span></summary>
         <nav class="museum-directory" aria-label="{t("خريطة المعرض", "Gallery map")}">
@@ -136,6 +130,22 @@ def render_museum(page, linkedin, github):
         </nav>
       </details>
       <a class="museum-language" data-language href="{switch}" lang="{other}" hreflang="{other}" dir="auto">{"العربية" if page.en else "English"}</a>
+      <div class="museum-contact-links">
+        <a href="https://wa.me/96562281293" target="_blank" rel="noopener noreferrer" aria-label="{t("محادثة عبر واتساب", "Chat on WhatsApp")}" title="WhatsApp">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.8 11.8a8.8 8.8 0 0 1-13.2 7.6L3 20.7l1.3-4.5a8.8 8.8 0 1 1 16.5-4.4Z" stroke="#64e69a" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M8 7.3c.3-.3 1-.3 1.2.1l1 2c.2.4-.2.8-.6 1.2-.3.4.5 1.4 1.4 2.1.8.7 1.8 1.2 2.1.8.5-.6.8-1.1 1.3-.9l2 1c.4.2.3.6.2 1-.2.9-1.1 1.5-2.2 1.5-2.7-.2-6.4-3.2-7.1-6.1-.3-1.2 0-2 .7-2.7Z" fill="#64e69a"/>
+          </svg>
+        </a>
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=kadijanom%40gmail.com" target="_blank" rel="noopener noreferrer" aria-label="{gmail_label}" title="Gmail">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7v12" stroke="#79aaff"/>
+            <path d="M20 7v12" stroke="#69d492"/>
+            <path d="M4 11V6l8 6 8-6v5" stroke="#ff7269"/>
+            <path d="M20 6v5" stroke="#ffd36a"/>
+          </svg>
+        </a>
+      </div>
     </div>
   </header>
   <main id="main" tabindex="-1" class="museum-main">
@@ -192,25 +202,6 @@ def render_museum(page, linkedin, github):
         </div>
       </div>
       {archive_stage}
-    </section>
-    <section id="contact" class="museum-room" data-room="contact" aria-labelledby="contact-title">
-      <div class="museum-panel">
-        <div class="room-heading">
-          <p class="museum-kicker">{t("تواصل · الرياض", "Contact · Riyadh")}</p>
-          <h2 id="contact-title" class="museum-title" tabindex="-1">{t("لنبنِ شيئًا معًا.", "Let’s build something.")}</h2>
-          <div class="museum-contact">
-            <a class="museum-cta" href="{linkedin}" lang="en" dir="ltr">LinkedIn</a>
-            <a class="museum-cta" href="{github}" lang="en" dir="ltr">GitHub</a>
-          </div>
-        </div>
-        <div class="room-details">
-          <p class="room-intro">{t("للفرص المهنية والتعاون، يسعدني التواصل عبر لينكدإن.", "For professional opportunities and collaborations, reach out on LinkedIn.")}</p>
-          <details class="museum-drawer"><summary>{t("عنّي خارج التقنية", "Beyond tech")}</summary>
-            <p>{t("أحب الألعاب والتصميم ثلاثي الأبعاد والروبوتات. وفي أوقات الهدوء أقرأ الروايات، وأكتب القصص، وأستمتع بالإعراب.", "I enjoy games, 3D design, and robotics. In quieter moments, I read novels, write stories, and enjoy working through Arabic grammar.")}</p>
-          </details>
-        </div>
-      </div>
-      {contact_stage}
     </section>
   </main>
 </div>"""

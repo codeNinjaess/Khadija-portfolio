@@ -164,7 +164,7 @@ class Page:
             body = f'{self.header()}<main id="main" tabindex="-1">{self.case_study()}</main>{self.footer()}'
             enhancements = f'<script defer src="{self.asset("site.js")}"></script>'
         else:
-            body = render_museum(self, LINKEDIN, GITHUB)
+            body = render_museum(self)
             enhancements = (
                 f'<link rel="stylesheet" href="{self.asset("museum.css")}">'
                 f'<link rel="stylesheet" href="{self.asset("project-gallery.css")}">'

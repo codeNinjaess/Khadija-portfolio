@@ -306,31 +306,18 @@ function startScene() {
   const archive = furnish("experience", [0, 3.65, -.53], 2.9, [-2.7, 4.9, 3.8]);
   pedestal(archive, 0, -.65, 3);
   for (const x of [-1.26, 1.26]) box(archive, x, 2.08, -.62, .067, 3.03, .13, displayWood);
-  for (let i = 0; i < 5; i++) {
-    const x = (i - 2) * 1.15 * side;
-    const shelf = group(archive, x, 1.65 + (i % 3) * .31, -.3 - Math.abs(i - 2) * .19);
-    shelf.rotation.y = (i - 2) * -.033 * side;
+  const archiveCount = roomDisplays.experience.data.length;
+  for (let i = 0; i < archiveCount; i++) {
+    const offset = i - (archiveCount - 1) / 2;
+    const x = offset * 1.15 * side;
+    const shelf = group(archive, x, 1.65 + (i % 3) * .31, -.3 - Math.abs(offset) * .19);
+    shelf.rotation.y = offset * -.033 * side;
     box(shelf, 0, 0, 0, .99, 2.08, .31, displayWood);
     const sheet = group(shelf, 0, 0, .15);
     display("experience", sheet, i, .87, 1.92, true);
     box(archive, x, .84, shelf.position.z, .15, 1.05, .15, mat.column);
   }
   glow(archive, 0, 2.6, -1.6, 8, "#f24c74", .34);
-
-  const contact = furnish("contact", [0, 4.54, -.58], 2.42, [-2.9, 5.1, 3.8]);
-  pedestal(contact, 0, -.6, 2.9, .62);
-  const sculpture = group(contact, 0, 2.5, -.45);
-  circle(sculpture, -.63, 0, 0, 1.29, .056, mat.ivory).rotation.set(.1, -.31, .34);
-  circle(sculpture, .62, 0, .05, 1.29, .063, mat.coral).rotation.set(-.28, .57, -.28);
-  circle(sculpture, 0, 0, -.14, 1.92, .015, mat.gold);
-  glow(sculpture, 0, 0, -.52, 8, "#e84873", .46);
-  const banner = group(contact, 0, 2.36, .69);
-  display("contact", banner, 0, 3.62, 1.57, true);
-  for (const x of [-1.51, 1.51]) {
-    box(contact, x, 1.14, .61, .072, 1.05, .1, displayWood);
-    box(contact, x * .66, 2.51, -.66, .06, 3.88, .08, displayWood);
-  }
-
 
   const position = V(0, 4, 17);
   const aim = V(0, 2.8, -.4);
@@ -851,7 +838,6 @@ function startScene() {
         leaf.rotation.y += (angle - leaf.rotation.y) * (force || motion.matches ? 1 : .18);
       }
     }
-    sculpture.rotation.y = t * .16;
     for (const pick of clicks.knowledge) {
       const emph = state.room === "knowledge" && state.item === pick.slug;
       pick.object.scale.setScalar(emph ? 1.06 : 1);
