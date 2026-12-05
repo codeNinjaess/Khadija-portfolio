@@ -35,7 +35,7 @@ Run `npm --prefix portfolio install --no-package-lock` first if the scene depend
 | `portfolio/dist/assets/museum.css`, `project-gallery.css` | Museum shell and Gallery Map styles, and Projects layouts, respectively |
 
 The wall and project slugs are shared between `project_gallery.py` and `project-walls.js`. Update both when changing the exhibit inventory. Media goes in `portfolio/dist/assets/projects/<slug>/`. The gallery builder matches files using the patterns in `RESOURCES`.
-
+  
 ## Experience to preserve
 
 - The foyer uses a level standing-eye camera and fits inside the viewport. Clickable double doors have world-space brass nameplates and accessible HTML links. Gallery Map, language, Experience, and Contact share one floating panel. Outside the foyer, the header’s **العودة** button leads back to the foyer.

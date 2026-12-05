@@ -174,7 +174,7 @@ class Page:
             body = render_quick(self)
             theme_color = "#fffaf7"
             enhancements = (
-                f'<link rel="stylesheet" href="{self.asset("quick.css")}?v=4">'
+                f'<link rel="stylesheet" href="{self.asset("quick.css")}?v=5">'
                 f'<script defer src="{self.asset("quick.js")}?v=2"></script>'
             )
         elif self.project:
