@@ -85,10 +85,8 @@
     const room = rooms.get(roomSlug) || rooms.get("lobby");
     const key = room.dataset.room;
     const items = [...room.querySelectorAll("[data-detail]")];
-    const selected = items.find(node => node.dataset.detail === item) || (key === "knowledge" ? items[0] : undefined);
-    const sceneDetail = key === "about" && [...room.querySelectorAll("[data-scene-detail]")]
-      .find(link => link.dataset.sceneDetail === item);
-    const selectedItem = selected?.dataset.detail ?? (sceneDetail ? item : undefined);
+    const selected = items.find(node => node.dataset.detail === item);
+    const selectedItem = selected?.dataset.detail;
     const wall = selected?.dataset.wall;
     const exhibit = selected?.hasAttribute("data-exhibit") ?? false;
     const wing = key === "about" ? selectedItem?.split("/")[0] : undefined;

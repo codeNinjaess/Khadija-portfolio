@@ -194,7 +194,7 @@ a.project-plaque:hover, a.project-plaque[aria-current] { border-color: #ff9cbb; 
   white-space: nowrap;
 }
 .has-scene .project-kind { display: none; }
-.has-scene .project-summary {
+.has-scene .project-summary, .museum-room .exhibit-detail .museum-description {
   margin: 0;
   color: #fff1d9;
   font-family: var(--museum-display-latin);
@@ -206,14 +206,14 @@ a.project-plaque:hover, a.project-plaque[aria-current] { border-color: #ff9cbb; 
   text-wrap: balance;
   text-shadow: 0 2px 3px #170810, 0 3px 12px #170810;
 }
-html[lang="ar"] .has-scene .project-summary {
+html[lang="ar"] :is(.has-scene .project-summary, .museum-room .exhibit-detail .museum-description) {
   font-family: var(--museum-display-arabic);
   font-size: clamp(1.42rem, 2.65vw, 2.55rem);
   line-height: 1.17;
 }
 .has-scene [data-description-gap] .project-summary { font-size: clamp(1.1rem, 1.65vw, 1.5rem); }
 html[lang="ar"] .has-scene [data-description-gap] .project-summary { font-size: clamp(1.4rem, 2.1vw, 1.95rem); }
-html[lang="ar"] .has-scene .project-summary bdi { font-family: var(--museum-display-latin); font-size: .79em; }
+html[lang="ar"] :is(.has-scene .project-summary, .museum-description) bdi { font-family: var(--museum-display-latin); font-size: .79em; }
 html[lang="ar"] .project-caption h3 {
   font-family: var(--museum-display-arabic);
   font-style: normal;
@@ -232,16 +232,15 @@ html[lang="ar"] .project-caption h3 {
   margin: 0;
   padding: .5rem .75rem;
   inline-size: min(100%, 32rem);
-  background: #260d1af2;
-  border-inline-start: 2px solid #f289a5;
-  border-radius: .4rem;
 }
-.has-scene [data-description-placement="panel"] .project-summary {
+.has-scene [data-description-placement="panel"] .project-summary,
+.museum-room .exhibit-detail .museum-description {
   font-size: 1rem;
   line-height: 1.35;
   text-align: start;
 }
-html[lang="ar"] .has-scene [data-description-placement="panel"] .project-summary {
+html[lang="ar"] :is(.has-scene [data-description-placement="panel"] .project-summary,
+  .museum-room .exhibit-detail .museum-description) {
   font-size: 1.15rem;
   line-height: 1.25;
 }
