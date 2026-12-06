@@ -129,21 +129,16 @@ def viewer(page, slug):
 
 
 def exhibit(page, wall, slug):
-    t, copy = page.t, page.copy
-    name, kind, summary, case = EXHIBITS[slug]
+    copy = page.copy
+    name, kind, summary, _ = EXHIBITS[slug]
     media = viewer(page, slug)
-    case_link = (
-        f'\n  <div class="project-actions"><a class="project-case-link" href="{page.project_url(case)}">'
-        f'{t("قراءة دراسة الحالة", "Read case study")}</a></div>'
-        if case else ""
-    )
     return f"""
 <article class="project-focus{" text-exhibit" if not media else ""}" data-detail="{slug}" data-wall="{wall}" data-exhibit id="work/{slug}" aria-labelledby="focus-{slug}">
   <div class="project-caption">
     <p class="project-kind">{copy(kind)}</p>
     <h3 id="focus-{slug}" tabindex="-1">{copy(name)}</h3>
     <div class="project-description"><p class="project-summary">{copy(summary)}</p></div>
-  </div>{media}{case_link}
+  </div>{media}
 </article>"""
 
 

@@ -140,7 +140,9 @@
       event.preventDefault();
     });
     track.addEventListener("scroll", () => { if (!frame) frame = requestAnimationFrame(update); }, { passive: true });
-    new ResizeObserver(() => { current = -1; update(); }).observe(track);
+    if (typeof ResizeObserver === "function") {
+      new ResizeObserver(() => { current = -1; update(); }).observe(track);
+    }
     carousel.querySelector("[data-carousel-controls]").hidden = false;
     carousel.dataset.enhanced = "";
     update();
@@ -150,6 +152,7 @@
   const folderTrack = document.querySelector(".quick-folders");
   const dialog = document.querySelector("[data-project-dialog]");
   const dialogClose = dialog.querySelector("[data-project-close]");
+  const nativeDialog = typeof dialog.showModal === "function";
   const projectIndex = document.querySelector(".quick-projects");
   const dialogContent = dialog.querySelector("[data-project-dialog-content]");
   const projectEntries = new Map();
@@ -177,7 +180,7 @@
     const track = folderTrack.getBoundingClientRect();
     const bounds = folder.getBoundingClientRect();
     const offset = bounds.left + bounds.width / 2 - (track.left + track.width / 2);
-    folderTrack.scrollBy({ left: offset, behavior: "instant" });
+    folderTrack.scrollLeft += offset;
     updateFolderBow();
   }
 
@@ -192,27 +195,29 @@
       if (bounds.left < track.left + 6 || bounds.right > track.right - 6) centerFolder(folder);
     });
   });
-  new ResizeObserver(scheduleFolderBow).observe(folderTrack);
-  const folderStride = folderLinks[0].getBoundingClientRect().width + parseFloat(getComputedStyle(folderTrack).columnGap);
-  centerFolder(folderLinks[Math.round(folderTrack.clientWidth / (2 * folderStride))]);
+  if (typeof ResizeObserver === "function") new ResizeObserver(scheduleFolderBow).observe(folderTrack);
+  else window.addEventListener("resize", scheduleFolderBow);
+  const folderStride = folderLinks[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(folderTrack).columnGap) || 0);
+  const centerIndex = folderStride > 0 ? Math.round(folderTrack.clientWidth / (2 * folderStride)) : 0;
+  centerFolder(folderLinks[Math.min(centerIndex, folderLinks.length - 1)]);
 
-  if (typeof dialog.showModal === "function") {
-    for (const folder of folderLinks) {
-      const article = document.getElementById(folder.hash.slice(1));
-      projectEntries.set(folder.hash, { article, folder });
-      for (const section of article.querySelectorAll("[data-project-route]")) {
-        projectEntries.set(`#${section.id}`, { article, folder, section });
-      }
-      folder.setAttribute("aria-haspopup", "dialog");
+  for (const folder of folderLinks) {
+    const article = document.getElementById(folder.hash.slice(1));
+    projectEntries.set(folder.hash, { article, folder });
+    for (const section of article.querySelectorAll("[data-project-route]")) {
+      projectEntries.set(`#${section.id}`, { article, folder, section });
     }
-    projectIndex.dataset.dialogReady = "";
-    document.querySelector("[data-project-index-heading]").hidden = true;
+    folder.setAttribute("aria-haspopup", "dialog");
   }
+  projectIndex.dataset.dialogReady = "";
+  dialog.toggleAttribute("data-fallback", !nativeDialog);
 
   function hideProject(restoreFocus) {
     if (!activeProject) return;
     for (const video of dialogContent.querySelectorAll("video")) video.pause();
-    dialog.close();
+    if (nativeDialog) dialog.close();
+    else dialog.removeAttribute("open");
+    document.documentElement.classList.remove("quick-project-open");
     projectIndex.append(activeProject);
     if (restoreFocus) projectTrigger.focus({ preventScroll: true });
     activeProject = undefined;
@@ -231,7 +236,7 @@
 
   function restoreDialogFocus() {
     requestAnimationFrame(() => {
-      if (dialog.open && !dialog.contains(document.activeElement)) {
+      if (activeProject && !dialog.contains(document.activeElement)) {
         dialogClose.focus({ preventScroll: true });
       }
     });
@@ -248,6 +253,17 @@
     if (event.clientX < bounds.left || event.clientX > bounds.right ||
         event.clientY < bounds.top || event.clientY > bounds.bottom) closeProject();
   });
+  if (!nativeDialog) {
+    document.addEventListener("click", event => {
+      if (activeProject && !dialog.contains(event.target) && !event.defaultPrevented) closeProject();
+    });
+    document.addEventListener("focusin", restoreDialogFocus);
+    document.addEventListener("keydown", event => {
+      if (!activeProject || event.key !== "Escape") return;
+      event.preventDefault();
+      closeProject();
+    });
+  }
 
   function revealAnchor(hash, trigger) {
     const entry = projectEntries.get(hash);
@@ -262,7 +278,12 @@
         projectTrigger = trigger ?? entry.folder;
         dialogContent.append(activeProject);
         dialog.setAttribute("aria-labelledby", activeProject.querySelector("h4").id);
-        dialog.showModal();
+        if (nativeDialog) dialog.showModal();
+        else {
+          dialog.setAttribute("open", "");
+          dialogClose.focus({ preventScroll: true });
+        }
+        document.documentElement.classList.add("quick-project-open");
         dialog.scrollTop = 0;
       }
       if (entry.section) {
@@ -316,7 +337,7 @@
     syncLanguageLink();
     const target = revealAnchor(location.hash);
     if (target?.matches("[data-panel]")) target.scrollIntoView();
-    if (dialog.open) restoreDialogFocus();
+    if (activeProject) restoreDialogFocus();
     scheduleSectionUpdate();
   });
   document.querySelector(".quick-page").addEventListener("click", event => {
@@ -435,7 +456,8 @@
       else scrollRegion.removeAttribute("tabindex");
     };
     syncScrollRegion();
-    new ResizeObserver(syncScrollRegion).observe(scrollRegion);
+    if (typeof ResizeObserver === "function") new ResizeObserver(syncScrollRegion).observe(scrollRegion);
+    else window.addEventListener("resize", syncScrollRegion);
   }
   // Remember which mode was visited so each mode can invite the visitor to try the other one.
   function trackModes(current) {

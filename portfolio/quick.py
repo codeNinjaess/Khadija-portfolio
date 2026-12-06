@@ -432,7 +432,7 @@ def render_quick_body(page):
         <a class="quick-switch" data-mode-link="museum" href="{page.home}">{t("المعرض ثلاثي الأبعاد", "3D Museum")}</a>
         <a class="quick-language" data-quick-language href="{switch}" lang="{other}" hreflang="{other}" dir="auto">{"العربية" if page.en else "English"}</a>
         <details class="quick-menu" data-quick-menu>
-          <summary><span class="quick-menu-icon" aria-hidden="true"></span><span class="quick-menu-label">{t("القائمة", "Menu")}</span></summary>
+          <summary aria-label="{t("القائمة", "Menu")}"><span class="quick-menu-icon" aria-hidden="true"></span></summary>
           {nav}
         </details>
       </div>
@@ -507,9 +507,8 @@ def render_quick_body(page):
       </div>
       {project_folders(page, project_slugs)}
       <div class="quick-wrap">
-        <h3 class="quick-subheading" data-project-index-heading>{t("جميع المشاريع", "All projects")}</h3>
         <div class="quick-projects">{projects}</div>
-        <dialog class="quick-project-dialog" data-project-dialog>
+        <dialog class="quick-project-dialog" data-project-dialog role="dialog" aria-modal="true">
           <div class="quick-project-dialog-toolbar">
             <button type="button" class="quick-project-close" data-project-close autofocus>{t("إغلاق", "Close")}<span aria-hidden="true">×</span></button>
           </div>

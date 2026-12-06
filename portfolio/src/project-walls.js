@@ -195,15 +195,16 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
         default: target = key === "galleries" ? board(p, slug) : plinthStand(p); break;
       }
       const label = museum.querySelector(slug === "tamakkan" ? ".exhibit-locked strong" : '[href="#work/' + slug + '"] strong');
+      let nameplate;
       if (key === "stands") {
         addNameplate(group(target, 0, .27, .092), label.textContent.trim(), 1.42, .29, brass, museum);
       } else {
-        const plate = group(p, 0, key === "galleries" ? .24 : .16, radius - .39);
-        plate.rotation.x = key === "galleries" ? -.38 : -.78;
-        addNameplate(plate, label.textContent.trim(), 2, key === "galleries" ? .45 : .39, brass, museum);
+        nameplate = group(p, 0, key === "galleries" ? .24 : .16, radius - .39);
+        nameplate.rotation.x = key === "galleries" ? -.38 : -.78;
+        addNameplate(nameplate, label.textContent.trim(), 2, key === "galleries" ? .45 : .39, brass, museum);
       }
       if (!target) return;
-      base.userData.fixture = { slug, object: target, stand: base };
+      base.userData.fixture = { slug, object: target, stand: base, nameplate };
       fixtures.set(slug, base.userData.fixture);
     });
     walls.set(key, {

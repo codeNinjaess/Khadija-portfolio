@@ -360,6 +360,7 @@ function startScene() {
   const projectHeading = museum.querySelector(".project-heading");
   const descriptionPlane = new Plane();
   const gapDescriptions = new Set(["luqata", "majarat-noor", "rehlati", "unibites"]);
+  const devicePanelDescriptions = new Set(["luqata", "majarat-noor"]);
   const boxCorner = V();
   const floorSurface = new Group();
   floorSurface.rotation.x = -Math.PI / 2;
@@ -440,12 +441,15 @@ function startScene() {
     if (split && innerHeight < 560 && (placement === "above" || placement === "floor")) {
       placement = side === 1 ? "left" : "right";
     }
+    if (devicePanelDescriptions.has(state.item) && (innerWidth < 800 || innerHeight < 560)) {
+      placement = "panel";
+    }
     descriptionMount.placement = placement;
     descriptionMount.exhibit.dataset.descriptionPlacement = placement;
   }
 
   function frameScreen() {
-    const { fixture, viewer, chassis, screen } = screenMount;
+    const { fixture, viewer, screen } = screenMount;
     const slot = viewer.getBoundingClientRect();
     const stage = canvas.getBoundingClientRect();
     const top = Math.max(stage.top, slot.top);
@@ -465,7 +469,8 @@ function startScene() {
     const distance = fieldHeight / (2 * Math.tan(Math.PI / 9) * density);
     const slotCenter = 2 * (slot.left + width / 2 - stage.left) / fieldWidth - 1;
     const pitch = placement === "floor" ? .45 : placement === "above" ? .14 : .18;
-    const frameX = placement === "right" ? -.38 : placement === "left" ? .38 : slotCenter * (wide ? .6 : 1);
+    const frameX = placement === "right" ? -.38 : placement === "left" ? .38 :
+      slotCenter * (wide && placement !== "panel" ? .6 : 1);
     const frameY = placement === "floor" ? (wide ? .208 : .325) : placement === "above" ? (wide ? .475 : .425) : .41;
 
     aim.copy(fixture.localToWorld(V(0, 0, screen.depth)));
@@ -474,12 +479,17 @@ function startScene() {
       frameX,
       1 - 2 * (top + height * frameY - stage.top) / fieldHeight
     );
-    chassis.style.width = layoutWidth + "px";
-    chassis.style.height = layoutHeight + "px";
-    screenMount.scaleX = screen.width / layoutWidth;
-    screenMount.scaleY = -screen.height / layoutHeight;
+    sizeScreen(layoutWidth, layoutHeight);
     screenMount.originX = stage.left + fieldWidth / 2 - slot.left;
     screenMount.originY = stage.top + fieldHeight / 2 - slot.top;
+  }
+
+  function sizeScreen(width, height) {
+    const { chassis, screen } = screenMount;
+    chassis.style.width = width + "px";
+    chassis.style.height = height + "px";
+    screenMount.scaleX = screen.width / width;
+    screenMount.scaleY = -screen.height / height;
   }
 
   function projectMeshBounds(mesh) {
@@ -504,30 +514,32 @@ function startScene() {
     return { left, right, top, bottom };
   }
 
-  function fitPrototypeStand(stand) {
+  function fitDisplay(objects, slot) {
     const stage = canvas.getBoundingClientRect();
     const heading = projectHeading.getBoundingClientRect();
-    const actions = descriptionMount.exhibit.querySelector(".project-actions")?.getBoundingClientRect();
     const visibleHeight = Math.min(fieldHeight, innerHeight - museumHeader.getBoundingClientRect().height);
-    const left = 12;
-    const right = fieldWidth - 12;
-    const top = Math.max(12, heading.bottom - stage.top + 12);
-    const bottom = (actions ? Math.min(visibleHeight, actions.top - stage.top) : visibleHeight) - 14;
+    const left = Math.max(0, slot ? slot.left - stage.left : 0) + 12;
+    const right = Math.min(fieldWidth, slot ? slot.right - stage.left : fieldWidth) - 12;
+    const top = Math.max(heading.bottom - stage.top, slot ? slot.top - stage.top : 0, 0) + 12;
+    const bottom = Math.min(visibleHeight, slot ? slot.bottom - stage.top : visibleHeight) - 14;
     if (right <= left || bottom <= top) return;
 
-    stand.updateWorldMatrix(true, true);
+    const meshes = [];
+    for (const object of objects) {
+      object.updateWorldMatrix(true, true);
+      object.traverse(mesh => { if (mesh.isMesh) meshes.push(mesh); });
+    }
     let bounds;
     for (let attempt = 0; attempt < 4; attempt++) {
       updateFramingCamera();
       bounds = { left: Infinity, right: -Infinity, top: Infinity, bottom: -Infinity };
-      stand.traverse(mesh => {
-        if (!mesh.isMesh) return;
+      for (const mesh of meshes) {
         const projected = projectMeshBounds(mesh);
         bounds.left = Math.min(bounds.left, projected.left);
         bounds.right = Math.max(bounds.right, projected.right);
         bounds.top = Math.min(bounds.top, projected.top);
         bounds.bottom = Math.max(bounds.bottom, projected.bottom);
-      });
+      }
       const ratio = Math.max((bounds.right - bounds.left) / (right - left), (bounds.bottom - bounds.top) / (bottom - top));
       if (ratio <= 1 || attempt === 3) break;
       position.x = aim.x + (position.x - aim.x) * ratio * 1.02;
@@ -538,6 +550,20 @@ function startScene() {
     const offsetY = Math.max(top - bounds.top, Math.min(0, bottom - bounds.bottom));
     projectCenter.x += 2 * offsetX / fieldWidth;
     projectCenter.y -= 2 * offsetY / fieldHeight;
+  }
+
+  function fitDevice(fixture) {
+    fitDisplay([fixture.object, fixture.nameplate], screenMount.viewer.getBoundingClientRect());
+    updateFramingCamera();
+    const { corner, screen } = screenMount;
+    const topLeft = fixture.object.localToWorld(corner.clone()).project(framingCamera);
+    const bottomRight = fixture.object.localToWorld(V(
+      corner.x + screen.width, corner.y - screen.height, corner.z
+    )).project(framingCamera);
+    sizeScreen(
+      Math.max(1, Math.round(Math.abs(bottomRight.x - topLeft.x) * fieldWidth / 2)),
+      Math.max(1, Math.round(Math.abs(bottomRight.y - topLeft.y) * fieldHeight / 2))
+    );
   }
 
   function projectGap(fixture) {
@@ -580,7 +606,26 @@ function startScene() {
     return null;
   }
 
-  function placeDescriptionBelow(stage) {
+  function showDeviceCaption() {
+    const { slot, text, exhibit } = descriptionMount;
+    descriptionMount.placement = "panel";
+    exhibit.dataset.descriptionPlacement = "panel";
+    exhibit.removeAttribute("data-description-gap");
+    museum.style.removeProperty("--description-below-space");
+    slot.style.removeProperty("inline-size");
+    text.style.removeProperty("transform");
+    text.style.removeProperty("visibility");
+    descriptionMount.scaleX = 0;
+  }
+
+  function placeDescriptionFallback(stage, shot) {
+    if (screenMount && devicePanelDescriptions.has(state.item)) {
+      showDeviceCaption();
+      frameScreen();
+      if (shot) applyProjectShot(position, aim, currentWall.wall, shot);
+      fitDevice(currentWall.fixtures.get(state.item));
+      return;
+    }
     const { slot, text, exhibit } = descriptionMount;
     exhibit.removeAttribute("data-description-gap");
     slot.style.removeProperty("inline-size");
@@ -593,8 +638,12 @@ function startScene() {
     descriptionMount.scaleX = 0;
   }
 
-  function frameDescription() {
+  function frameDescription(shot) {
     const { fixture, slot, corner, placement, needsGap, exhibit } = descriptionMount;
+    if (placement === "panel") {
+      showDeviceCaption();
+      return;
+    }
     const stage = canvas.getBoundingClientRect();
     const onFloor = placement === "floor";
     if (onFloor && floorSurface.parent !== currentWall.wall) currentWall.wall.add(floorSurface);
@@ -608,7 +657,7 @@ function startScene() {
     updateFramingCamera();
     const gap = needsGap ? projectGap(fixture) : null;
     if (needsGap && !gap) {
-      placeDescriptionBelow(stage);
+      placeDescriptionFallback(stage, shot);
       return;
     }
     if (gap) {
@@ -617,7 +666,7 @@ function startScene() {
     }
     const rect = slot.getBoundingClientRect();
     if (gap && rect.height > gap.bottom - gap.top - 20) {
-      placeDescriptionBelow(stage);
+      placeDescriptionFallback(stage, shot);
       return;
     }
     museum.style.removeProperty("--description-below-space");
@@ -650,7 +699,7 @@ function startScene() {
           const px = (boxCorner.x + 1) * fieldWidth / 2;
           const py = (1 - boxCorner.y) * fieldHeight / 2;
           if (px < gap.left || px > gap.right || py < gap.top || py > gap.bottom) {
-            placeDescriptionBelow(stage);
+            placeDescriptionFallback(stage, shot);
             return;
           }
         }
@@ -671,11 +720,14 @@ function startScene() {
       .multiply(surface.matrixWorld).multiply(screenCorner).elements;
     const x = (column, scale) => (e[column] * fieldWidth / 2 + e[column + 3] * originX) * scale;
     const y = (column, scale) => (-e[column + 1] * fieldHeight / 2 + e[column + 3] * originY) * scale;
+    // Normalize the CSS transform at its origin to keep perspective consistent across engines.
+    const w = e[15];
+    if (w <= 0) return;
     const values = [
-      x(0, scaleX), y(0, scaleX), 0, e[3] * scaleX,
-      x(4, scaleY), y(4, scaleY), 0, e[7] * scaleY,
+      x(0, scaleX) / w, y(0, scaleX) / w, 0, e[3] * scaleX / w,
+      x(4, scaleY) / w, y(4, scaleY) / w, 0, e[7] * scaleY / w,
       0, 0, 1, 0,
-      x(12, 1), y(12, 1), 0, e[15]
+      x(12, 1) / w, y(12, 1) / w, 0, 1
     ];
     element.style.transform = "matrix3d(" + values.map(value => value.toFixed(7)).join(",") + ")";
   }
@@ -828,18 +880,25 @@ function startScene() {
         position.copy(currentWall.wall.localToWorld(V(target.x, target.y + .35, target.z + closeDistance)));
         aim.copy(currentWall.wall.localToWorld(target));
       }
+      let shot;
       if (fieldWidth && fieldHeight) {
         const defaultShot = projectCameraDefaults[state.item];
-        const shot = cameraPreview?.shot(position, aim, currentWall.wall, defaultShot) ?? defaultShot;
+        shot = cameraPreview?.shot(position, aim, currentWall.wall, defaultShot) ?? defaultShot;
         if (shot) applyProjectShot(position, aim, currentWall.wall, shot);
       }
       view.goalShift = 0;
-      if (state.wall === "galleries" && descriptionMount && fieldWidth && fieldHeight) fitPrototypeStand(fixture.stand);
+      if (descriptionMount && fieldWidth && fieldHeight) {
+        if (descriptionMount.placement === "panel" && screenMount) {
+          fitDevice(fixture);
+        } else if (state.wall === "galleries") {
+          fitDisplay([fixture.stand]);
+        }
+      }
       if (state.wall !== "devices") view.goalFov = exhibition.constrainEye(position, aim, view.goalFov);
+      if (descriptionMount && fieldWidth && fieldHeight) frameDescription(shot);
     } else {
       frameRoomDisplay();
     }
-    if (descriptionMount && fieldWidth && fieldHeight) frameDescription();
     if (immediate) {
       view.position.copy(position);
       view.aim.copy(aim);

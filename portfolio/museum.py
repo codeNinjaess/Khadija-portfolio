@@ -203,8 +203,8 @@ def render_museum(page):
   <details class="museum-navigation-tip" data-navigation-tip open hidden>
     <summary>{t("إرشادات التنقل", "Navigation help")}</summary>
     <p>{t(
-        "انقر على اللوحة المشروع للتنقل داخل الجناح، واسحب بإصبعك أو اضغط على الأسهم للتنقل بين الأجنحة والغرف.",
-        "Select a project panel to move within the pavilion, and swipe or use the arrows to move between pavilions and rooms.",
+        "انقر على لوحة لفتح المشروع. اسحب يمينًا أو يسارًا أو استخدم الأسهم للتنقل بين المشاريع والأجنحة. اسحب عموديًا على المشهد للعودة.",
+        "Tap a panel to open a project. Swipe sideways or use the arrows to move between projects and pavilions. Swipe vertically on the scene to go back.",
     )}</p>
   </details>
   <main id="main" tabindex="-1" class="museum-main">

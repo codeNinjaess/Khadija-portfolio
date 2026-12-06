@@ -174,8 +174,8 @@ class Page:
             body = render_quick(self)
             theme_color = "#fffaf7"
             enhancements = (
-                f'<link rel="stylesheet" href="{self.asset("quick.css")}?v=12">'
-                f'<script defer src="{self.asset("quick.js")}?v=4"></script>'
+                f'<link rel="stylesheet" href="{self.asset("quick.css")}?v=13">'
+                f'<script defer src="{self.asset("quick.js")}?v=5"></script>'
             )
         elif self.project:
             theme_color = "#180006"
@@ -186,10 +186,10 @@ class Page:
             body = render_museum(self)
             enhancements = (
                 f'<link rel="stylesheet" href="{self.asset("museum.css")}?v=7">'
-                f'<link rel="stylesheet" href="{self.asset("project-gallery.css")}?v=3">'
-                f'<script defer src="{self.asset("museum.js")}?v=5"></script>'
+                f'<link rel="stylesheet" href="{self.asset("project-gallery.css")}?v=4">'
+                f'<script defer src="{self.asset("museum.js")}?v=6"></script>'
                 f'<script defer src="{self.asset("project-exhibit.js")}"></script>'
-                f'<script defer src="{self.asset("museum-scene.js")}?v=4"></script>'
+                f'<script defer src="{self.asset("museum-scene.js")}?v=5"></script>'
             )
         social_image = f"{BASE_URL}/assets/social-preview.jpg" if BASE_URL else self.asset("social-preview.jpg")
         return f"""<!doctype html>

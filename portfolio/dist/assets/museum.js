@@ -10,6 +10,11 @@
   const actions = header.querySelector(".museum-header-actions");
   const actionsToggle = header.querySelector(".museum-actions-toggle");
   const canvas = museum.querySelector(".museum-canvas");
+  const workRoom = rooms.get("work");
+  const workQuickLink = workRoom.querySelector(".museum-room-quick");
+  const workQuickPage = workQuickLink.getAttribute("href").split("#")[0];
+  const tourRooms = [...rooms.keys()].filter(room => room !== "lobby");
+  const rtl = document.documentElement.dir === "rtl";
   const navigationTip = museum.querySelector("[data-navigation-tip]");
   const navigationTipKey = "museum-navigation-tip-seen";
   // Physical left-to-right order, shared by the Arabic and English scenes.
@@ -24,7 +29,7 @@
   const gestureThreshold = 48;
   const wheelIdleTime = 350;
   let drag;
-  let suppressCanvasClick = false;
+  let suppressSceneClick = false;
   let wheelX = 0;
   let wheelY = 0;
   let wheelTime = -Infinity;
@@ -35,30 +40,31 @@
   let previousWing;
   let navigationTipHandled = false;
 
-  // After the visitor has walked through two rooms and is back in the foyer, offer the Quick view.
   const invite = museum.querySelector("[data-museum-invite]");
   const roomsKey = "museum-rooms-visited";
-  const inviteKey = "museum-invite-dismissed";
+  const inviteKey = "museum-complete-tour-invite-dismissed";
+  const visitedRooms = new Set();
+  let inviteDismissed = false;
+  try {
+    for (const room of JSON.parse(sessionStorage.getItem(roomsKey) || "[]")) visitedRooms.add(room);
+    inviteDismissed = sessionStorage.getItem(inviteKey) !== null;
+  } catch { /* Keep tracking this visit in memory. */ }
   function updateInvite(room) {
-    let visited = [], dismissed = false;
-    try {
-      visited = JSON.parse(sessionStorage.getItem(roomsKey) || "[]");
-      dismissed = sessionStorage.getItem(inviteKey) !== null;
-      if (room !== "lobby" && !visited.includes(room)) {
-        visited.push(room);
-        sessionStorage.setItem(roomsKey, JSON.stringify(visited));
-      }
-    } catch { /* without storage the invitation stays hidden */ }
-    invite.hidden = room !== "lobby" || visited.length < 2 || dismissed;
+    if (room !== "lobby" && !visitedRooms.has(room)) {
+      visitedRooms.add(room);
+      try { sessionStorage.setItem(roomsKey, JSON.stringify([...visitedRooms])); } catch { /* in-memory state is sufficient */ }
+    }
+    invite.hidden = room !== "lobby" || inviteDismissed || !tourRooms.every(room => visitedRooms.has(room));
   }
   invite.querySelector("[data-invite-dismiss]").addEventListener("click", () => {
+    inviteDismissed = true;
     invite.hidden = true;
     try { sessionStorage.setItem(inviteKey, "1"); } catch { /* ignored */ }
   });
 
-  function updateNavigationTip(inLobby) {
+  function updateNavigationTip(inLobby, exhibit) {
     navigationTip.hidden = true;
-    if (inLobby || navigationTipHandled) return;
+    if (inLobby || exhibit || navigationTipHandled) return;
     navigationTipHandled = true;
     try {
       if (localStorage.getItem(navigationTipKey) !== null) return;
@@ -99,7 +105,7 @@
     museum.dataset.active = active.key;
     updateInvite(active.key);
     actionsToggle.hidden = inLobby;
-    if (changedRoom) updateNavigationTip(inLobby);
+    if (changedRoom || changedWorkView) updateNavigationTip(inLobby, active.exhibit);
     if (changedRoom || changedWorkView) {
       const restoreToggle = !changedRoom && !inLobby && actions.contains(document.activeElement);
       setActionsExpanded(false);
@@ -107,6 +113,7 @@
     }
     museum.dataset.workView = workView;
     museum.dataset.workWall = active.wall || "";
+    workQuickLink.href = workQuickPage + "#" + (active.exhibit ? active.item : "work");
     museum.dataset.experienceWing = active.wing || "";
     for (const room of rooms.values()) room.hidden = room !== active.room;
     for (const item of active.items) {
@@ -147,9 +154,15 @@
       if (active.exhibit) return "#work/" + active.wall;
       return index < 0 ? "#lobby" : "#" + active.key;
     }
+    const step = direction === "left" ? -1 : 1;
+    if (active.exhibit) {
+      const exhibits = active.items.filter(item => item.dataset.wall === active.wall && item.hasAttribute("data-exhibit"));
+      const neighbor = exhibits[exhibits.findIndex(item => item.dataset.detail === active.item) + (rtl ? -step : step)];
+      if (neighbor) return "#work/" + neighbor.dataset.detail;
+    }
     const next = index < 0
       ? order[direction === "left" ? 0 : order.length - 1]
-      : order[index + (direction === "left" ? -1 : 1)];
+      : order[index + step];
     return next && "#" + active.key + "/" + next;
   }
 
@@ -163,9 +176,11 @@
         arrow.removeAttribute("href");
         continue;
       }
+      const exhibit = active.exhibit && document.getElementById("focus-" + target.split("/")[1]);
       const label = arrow.dataset.roomDirection === "back" && active.exhibit
         ? nav.dataset.wallBackLabel
-        : wingLabels.get(target) || (target === "#lobby" ? nav.dataset.lobbyLabel : nav.dataset.overviewLabel);
+        : exhibit?.textContent.trim() || wingLabels.get(target) ||
+          (target === "#lobby" ? nav.dataset.lobbyLabel : nav.dataset.overviewLabel);
       arrow.href = target;
       arrow.setAttribute("aria-label", label);
       arrow.title = label;
@@ -223,17 +238,17 @@
     navigate(link.getAttribute("href"));
   });
   museum.addEventListener("museum:pick", event => navigate("#" + event.detail, true));
-  museum.addEventListener("pointerdown", () => {
-    suppressCanvasClick = false;
-  }, true);
-  canvas.addEventListener("pointerdown", event => {
+  museum.addEventListener("pointerdown", event => {
+    suppressSceneClick = false;
     if (!event.isPrimary) {
       drag = undefined;
       return;
     }
     if (event.button !== 0 || active.key === "lobby" || !museum.classList.contains("has-scene")) return;
+    const onScreen = event.pointerType !== "mouse" && event.target.closest("[data-in-scene] .device-chassis");
+    if (event.target !== canvas && (!onScreen || event.target.closest("video, input"))) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, hash: location.hash };
-  });
+  }, true);
   window.addEventListener("pointerup", event => {
     if (drag?.id !== event.pointerId) return;
     const dx = drag.x - event.clientX;
@@ -241,15 +256,16 @@
     const sameView = drag.hash === location.hash;
     drag = undefined;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < gestureThreshold) return;
-    suppressCanvasClick = true;
+    suppressSceneClick = true;
     if (sameView) followGesture(dx, dy);
   });
   window.addEventListener("pointercancel", event => {
     if (drag?.id === event.pointerId) drag = undefined;
   });
-  canvas.addEventListener("click", event => {
-    if (!suppressCanvasClick || event.detail === 0) return;
-    suppressCanvasClick = false;
+  museum.addEventListener("click", event => {
+    if (!suppressSceneClick || event.detail === 0) return;
+    suppressSceneClick = false;
+    event.preventDefault();
     event.stopImmediatePropagation();
   }, true);
   canvas.addEventListener("wheel", event => {

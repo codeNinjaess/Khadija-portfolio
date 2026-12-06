@@ -101,15 +101,12 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: .4rem;
   list-style: none;
   min-inline-size: var(--quick-target);
   min-block-size: var(--quick-target);
   padding-inline: .6rem;
   background: var(--quick-tint);
   border-radius: .65rem;
-  font-size: .875rem;
-  font-weight: 700;
   cursor: pointer;
 }
 .quick-menu summary:is(:hover, :focus-visible), .quick-menu[open] summary { color: var(--quick-accent); }
@@ -489,7 +486,6 @@ html[lang="ar"] .quick-section h2 { letter-spacing: normal; }
 .quick-project:target { border-color: var(--quick-accent); }
 
 .quick-projects[data-dialog-ready] { display: none; }
-html:has(.quick-project-dialog[open]) { overflow: hidden; }
 .quick-project-dialog:not([open]) { display: none; }
 .quick-project-dialog {
   inline-size: min(calc(100% - 2rem), 44rem);
@@ -505,6 +501,17 @@ html:has(.quick-project-dialog[open]) { overflow: hidden; }
   scroll-padding-block-start: 5rem;
   scrollbar-width: none;
 }
+.quick-project-dialog[data-fallback] {
+  position: fixed;
+  z-index: 20;
+  inset: 1rem;
+  margin: auto;
+  block-size: fit-content;
+  max-block-size: calc(100vh - 2rem);
+  overflow: auto;
+  box-shadow: 0 0 0 100vmax #200b19b8, 0 1rem 3rem #15071077;
+}
+html.quick-project-open { overflow: hidden; }
 .quick-project-dialog::-webkit-scrollbar { display: none; }
 .quick-project-dialog::backdrop { background: #200b19b8; }
 .quick-project-dialog-toolbar {
@@ -1083,7 +1090,6 @@ html:has(.quick-project-dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 22rem) {
   .quick-header a.quick-switch { max-inline-size: 7rem; }
-  .quick-menu summary { padding-inline: .4rem; gap: .25rem; }
   .quick-hero-links { gap: .2rem .65rem; }
 }
 @media (prefers-reduced-motion: reduce) {
