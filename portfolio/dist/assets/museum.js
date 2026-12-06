@@ -176,7 +176,7 @@
         arrow.removeAttribute("href");
         continue;
       }
-      const exhibit = active.exhibit && document.getElementById("focus-" + target.split("/")[1]);
+      const exhibit = active.exhibit ? document.getElementById("focus-" + target.split("/")[1]) : null;
       const label = arrow.dataset.roomDirection === "back" && active.exhibit
         ? nav.dataset.wallBackLabel
         : exhibit?.textContent.trim() || wingLabels.get(target) ||
