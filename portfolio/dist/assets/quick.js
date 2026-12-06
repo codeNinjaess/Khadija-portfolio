@@ -427,4 +427,14 @@
     });
     portrait.addEventListener("pointerleave", () => delete portrait.dataset.tracking);
   }
+  // Story excerpt: only a keyboard stop while it actually overflows (narrow screens).
+  const scrollRegion = document.querySelector("[data-scroll-region]");
+  if (scrollRegion) {
+    const syncScrollRegion = () => {
+      if (scrollRegion.scrollWidth > scrollRegion.clientWidth + 1) scrollRegion.tabIndex = 0;
+      else scrollRegion.removeAttribute("tabindex");
+    };
+    syncScrollRegion();
+    new ResizeObserver(syncScrollRegion).observe(scrollRegion);
+  }
 })();

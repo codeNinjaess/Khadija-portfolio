@@ -182,7 +182,7 @@ def other_side(page):
                 <li><strong>{t("المركز الأول", "First place")}</strong><span>{t("أفضل قصة قصيرة · المؤتمر العلمي الرابع عشر", "Best short story · 14th Scientific Conference")}</span></li>
                 <li><strong>{t("المركز الثاني", "Second place")}</strong><span>{t("أفضل قصة قصيرة · المؤتمر العلمي الثالث عشر", "Best short story · 13th Scientific Conference")}</span></li>
               </ul>
-            <div class="quick-page-scroll" tabindex="0" role="group" aria-label="{t("مقتطف من قصة قصيرة (صورة)", "Short story excerpt (image)")}">
+            <div class="quick-page-scroll" data-scroll-region role="group" aria-label="{t("مقتطف من قصة قصيرة (صورة)", "Short story excerpt (image)")}">
               <figure class="quick-manuscript">
                 <img src="{page.asset("other/story-teaser.webp")}" alt="{t("مقتطف عربي من إحدى قصصي القصيرة، يتلاشى آخره بالتغبيش.", "An Arabic excerpt from one of my short stories, blurred toward the end.")}" width="1185" height="378" loading="lazy" decoding="async">
                 <a class="quick-button quick-unblur" href="mailto:{EMAIL}?subject={subject}">{t("راسلني للمزيد إن كنت مهتمًا :)", "Message me for more, if you’re curious :)")}</a>
