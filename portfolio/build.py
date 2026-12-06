@@ -7,7 +7,7 @@ import re
 
 from content import EXPERIENCE, GITHUB, LINKEDIN, PAPER, PROJECTS, RECOGNITION
 from museum import render_museum
-from quick import render_quick
+from quick import QUICK_NAME, render_quick
 
 OUT = Path(__file__).resolve().parent / "dist"
 BASE_URL = environ.get("PORTFOLIO_BASE_URL", "").rstrip("/")
@@ -170,12 +170,12 @@ class Page:
             "Khadija Al-Ansari is a software engineer in Riyadh working across AI applications, software development, and user experience."
         ))[self.en]
         if self.quick:
-            title += " · " + self.t("وضع التصفح السريع", "Quick browsing mode")
+            title = title.replace(name, QUICK_NAME[self.en]) + " · " + self.t("وضع التصفح السريع", "Quick browsing mode")
             body = render_quick(self)
             theme_color = "#fffaf7"
             enhancements = (
-                f'<link rel="stylesheet" href="{self.asset("quick.css")}?v=5">'
-                f'<script defer src="{self.asset("quick.js")}?v=2"></script>'
+                f'<link rel="stylesheet" href="{self.asset("quick.css")}?v=11">'
+                f'<script defer src="{self.asset("quick.js")}?v=3"></script>'
             )
         elif self.project:
             theme_color = "#180006"
