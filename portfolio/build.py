@@ -5,19 +5,15 @@ from pathlib import Path
 from posixpath import relpath
 import re
 
-from content import EXPERIENCE, GITHUB, LINKEDIN, PAPER, PROJECTS, RECOGNITION
+from content import DISPLAY_NAME, EXPERIENCE, GITHUB, LINKEDIN, NASEEJ_EVENTS, PAPER, PROJECTS, RECOGNITION
 from museum import render_museum
-from quick import QUICK_NAME, render_quick
+from quick import case_fields as shared_case_fields, render_quick
 
 OUT = Path(__file__).resolve().parent / "dist"
 BASE_URL = environ.get("PORTFOLIO_BASE_URL", "").rstrip("/")
 NAV = [
     ("work", ("الأعمال", "Work")), ("experience", ("الخبرة", "Experience")),
     ("about", ("عني", "About")), ("contact", ("تواصل", "Contact"))
-]
-FIELDS = [
-    ("المشكلة", "Problem"), ("الجمهور", "Audience"), ("حالة المشروع", "Project status"),
-    ("مساهمتي", "My contribution"), ("قرار في التصميم", "A design decision"), ("النتيجة", "Documented outcome")
 ]
 
 
@@ -106,11 +102,18 @@ class Page:
         items = "".join(f'<li lang="en" dir="ltr">{escape(tag)}</li>' for tag in project["tags"])
         return f'<ul class="tags">{items}</ul>'
 
+    def events(self):
+        items = "".join(
+            f'<li><strong>{self.copy(name)}</strong>' + (f' <span>{self.copy(note)}</span>' if note else "") +
+            (f' <a class="text-link" href="{url}">{self.t("عن الفعالية", "Event details")}<span class="sr-only"> · {self.copy(name)}</span></a>' if url else "") + '</li>'
+            for name, note, url in NASEEJ_EVENTS)
+        return f'<ul class="job-events" aria-label="{self.t("فعاليات مثلت فيها نسيج", "Events representing Naseej")}">{items}</ul>'
+
     def jobs(self):
         return "".join(f"""
 <article class="job">
   <div><p class="eyebrow">{self.copy(date)}</p><h3>{self.copy(name)}</h3><p class="job-role">{self.copy(role)}</p></div>
-  <p>{self.copy(summary)}</p>
+  <div><p>{self.copy(summary)}</p>{self.events() if name[1] == "Naseej AI Lab" else ""}</div>
 </article>""" for name, role, date, summary in EXPERIENCE)
 
     def recognition(self, records, heading="h4"):
@@ -138,10 +141,7 @@ class Page:
 </section>"""
 
     def case_fields(self, project):
-        fields = "".join(f'<div><dt>{self.copy(label)}</dt><dd>{self.copy(value)}</dd></div>'
-                         for label, value in zip(FIELDS, project["details"], strict=True))
-        credits = f'<p class="credits">{self.copy(project["credits"])}</p>' if "credits" in project else ""
-        return f'<dl class="case-fields">{fields}</dl>\n  {credits}'
+        return shared_case_fields(self, project)
 
     def case_study(self):
         project = self.project
@@ -163,19 +163,19 @@ class Page:
 </article>"""
 
     def render(self):
-        name = ("خديجة الأنصاري", "Khadija Al-Ansari")[self.en]
+        name = DISPLAY_NAME[self.en]
         title = f"{self.project['name'][self.en]} · {name}" if self.project else name
         description = (self.project["summary"] if self.project else (
             "خديجة الأنصاري، مهندسة برمجيات في الرياض تعمل على تطبيقات الذكاء الاصطناعي وتطوير البرمجيات وتجربة المستخدم.",
             "Khadija Al-Ansari is a software engineer in Riyadh working across AI applications, software development, and user experience."
         ))[self.en]
         if self.quick:
-            title = title.replace(name, QUICK_NAME[self.en]) + " · " + self.t("وضع التصفح السريع", "Quick browsing mode")
+            title += " · " + self.t("العرض السريع", "Quick view")
             body = render_quick(self)
             theme_color = "#fffaf7"
             enhancements = (
-                f'<link rel="stylesheet" href="{self.asset("quick.css")}?v=11">'
-                f'<script defer src="{self.asset("quick.js")}?v=3"></script>'
+                f'<link rel="stylesheet" href="{self.asset("quick.css")}?v=12">'
+                f'<script defer src="{self.asset("quick.js")}?v=4"></script>'
             )
         elif self.project:
             theme_color = "#180006"
@@ -185,11 +185,11 @@ class Page:
             theme_color = "#180006"
             body = render_museum(self)
             enhancements = (
-                f'<link rel="stylesheet" href="{self.asset("museum.css")}?v=5">'
+                f'<link rel="stylesheet" href="{self.asset("museum.css")}?v=6">'
                 f'<link rel="stylesheet" href="{self.asset("project-gallery.css")}?v=3">'
-                f'<script defer src="{self.asset("museum.js")}?v=3"></script>'
+                f'<script defer src="{self.asset("museum.js")}?v=4"></script>'
                 f'<script defer src="{self.asset("project-exhibit.js")}"></script>'
-                f'<script defer src="{self.asset("museum-scene.js")}?v=3"></script>'
+                f'<script defer src="{self.asset("museum-scene.js")}?v=4"></script>'
             )
         social_image = f"{BASE_URL}/assets/social-preview.jpg" if BASE_URL else self.asset("social-preview.jpg")
         return f"""<!doctype html>
@@ -208,7 +208,7 @@ class Page:
   <meta name="twitter:card" content="summary_large_image">
   <title>{escape(title)}</title>
   <link rel="icon" href="{self.asset("logo-burgundy-300.webp")}" type="image/webp">
-  <link rel="stylesheet" href="{self.asset("site.css")}?v=3">
+  <link rel="stylesheet" href="{self.asset("site.css")}?v=4">
   {enhancements}
 </head>
 <body>

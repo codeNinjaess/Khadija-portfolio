@@ -314,4 +314,21 @@
     return { room: active.key, item: active.item, wall: active.wall, exhibit: active.exhibit, wing: active.wing, focused: active.explicit };
   }
   museum.museumState = sceneState;
+  // Remember which mode was visited so each mode can invite the visitor to try the other one.
+  function trackModes(current) {
+    const key = mode => "portfolio-seen-" + mode;
+    const read = mode => { try { return localStorage.getItem(key(mode)) !== null; } catch { return true; } };
+    try { localStorage.setItem(key(current), "1"); } catch { /* the invitation simply stays off */ }
+    for (const link of document.querySelectorAll("[data-mode-link]")) {
+      if (!read(link.dataset.modeLink)) link.dataset.unseen = "";
+    }
+  }
+  trackModes("museum");
+  // Visitors whose device or connection may struggle with the 3D scene are pointed to the lighter Quick view.
+  addEventListener("load", () => setTimeout(() => {
+    const connection = navigator.connection;
+    const light = !museum.classList.contains("has-scene") || connection?.saveData || navigator.deviceMemory <= 2;
+    if (!light) return;
+    for (const link of museum.querySelectorAll('[data-mode-link="quick"]')) link.dataset.suggest = "";
+  }, 1500));
 })();

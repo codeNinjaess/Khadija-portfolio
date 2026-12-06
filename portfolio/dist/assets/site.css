@@ -235,3 +235,10 @@ html[lang="en"] :is(.section-title h2, .contact h2) { letter-spacing: -.065em; }
   .map-plane { transform: none; }
 }
 
+.job-events { display: grid; gap: .5rem; margin: .9rem 0 0; padding: 0; list-style: none; }
+.job-events li { padding-inline-start: .8rem; border-inline-start: 3px solid var(--red); }
+.job-events strong { font-weight: 700; }
+.job-events span { color: var(--muted); }
+/* A mode link the visitor has not tried yet gets a small dot. */
+[data-mode-link][data-unseen]::after { content: ""; display: inline-block; inline-size: .5rem; block-size: .5rem; margin-inline-start: .45rem; border-radius: 50%; background: #ff8eb1; vertical-align: middle; }
+[data-mode-link][data-suggest] { box-shadow: 0 0 0 2px #ff8eb1; }

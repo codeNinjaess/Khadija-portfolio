@@ -154,7 +154,7 @@ def wall_overview(page, wall, slugs):
         if slug == "tamakkan":
             panels.append(f"""
 <div class="project-plaque exhibit-locked">
-  <strong>{t("تمكن", "Tamakkan")}</strong><small><i class="lock-icon" aria-hidden="true"></i>{t("قريبًا", "Coming soon")}</small>
+  <strong>{t("تَمَكَّن", "Tamakkan")}</strong><small><i class="lock-icon" aria-hidden="true"></i>{t("قريبًا", "Coming soon")}</small>
 </div>""")
             continue
         image = cover_for(slug)

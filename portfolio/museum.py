@@ -3,7 +3,7 @@ from html import escape
 from json import dumps
 from urllib.parse import quote
 
-from content import EMAIL, EXPERIENCE, LEARNING, PHASES, RECOGNITION, ROLE, WHATSAPP
+from content import COMPLETED_COURSES, DISPLAY_NAME, EMAIL, EXPERIENCE, LEARNING, OTHER_SIDE, PHASES, RECOGNITION, ROLE, WHATSAPP
 from project_gallery import render_project_gallery
 
 ROOMS = (
@@ -90,8 +90,13 @@ def render_museum(page):
     t, copy = page.t, page.copy
     other = "ar" if page.en else "en"
     switch = page.url("" if page.en else "en/")
-    mode_switch = (f'<a class="museum-mode-switch" href="{page.url(page.stem + "quick/")}">'
-                   f'{t("وضع التصفح السريع", "Quick browsing mode")}</a>')
+    quick_url = page.url(page.stem + "quick/")
+    mode_switch = (f'<a class="museum-mode-switch" data-mode-link="quick" href="{quick_url}">'
+                   f'{t("العرض السريع", "Quick view")}</a>')
+
+    def more_in_quick(anchor):
+        return (f'<a class="museum-more" data-mode-link="quick" href="{quick_url}#{anchor}">'
+                f'{t("المزيد في العرض السريع", "More in Quick view")}<span aria-hidden="true"> ↗</span></a>')
     lobby_name = t("المدخل", "Entrance")
     here = t("أنت هنا", "You’re here")
     gmail_label = escape(("إرسال رسالة عبر Gmail", "Compose an email in Gmail")[page.en])
@@ -140,10 +145,11 @@ def render_museum(page):
         ]),
         (EXPERIENCE[1][0], [EXPERIENCE[1][1], ("موقع رَواء عثمان · Figma وWordPress", "Rawaa Othman website · Figma and WordPress"), EXPERIENCE[1][2]]),
         (RECOGNITION[0][0], [RECOGNITION[0][1]]),
-        (RECOGNITION[1][0], [("فريق تمسك", "Team Tamassak")], "projects/tamassak/gameplay-poster.webp"),
+        (RECOGNITION[3][0], [("فريق تَمَسَّك", "Team Tamassak")], "projects/tamassak/gameplay-poster.webp"),
+        (OTHER_SIDE["title"], [*OTHER_SIDE["short"], ("المزيد في العرض السريع", "More in Quick view")], "other/library-card.webp"),
     )
-    archive_slugs = ("naseej", "arees", "king-saud-university", "athartech")
-    archive_labels = (("نسيج", "Naseej"), EXPERIENCE[1][0], RECOGNITION[0][0], ("AtharTech", "AtharTech"))
+    archive_slugs = ("naseej", "arees", "king-saud-university", "athartech", "other-side")
+    archive_labels = (("نسيج", "Naseej"), EXPERIENCE[1][0], RECOGNITION[0][0], ("AtharTech", "AtharTech"), ("الجانب الآخر", "The other side"))
     archive_data = exhibit_data(page, archive_displays, slugs=archive_slugs)
     archive_tabs = "".join(
         f'<a href="#about/experience/{slug}" data-route data-scene-detail="experience/{slug}">{copy(label)}</a>'
@@ -204,7 +210,7 @@ def render_museum(page):
     <section class="lobby" id="lobby" data-room="lobby" aria-labelledby="lobby-title">
       <div class="lobby-copy">
         <p class="museum-kicker"><span></span>{t("ملف أعمالي", "My portfolio")}</p>
-        <h1 id="lobby-title" class="museum-title" tabindex="-1">{t("خديجة الأنصاري", "Khadija Al-Ansari")}</h1>
+        <h1 id="lobby-title" class="museum-title" tabindex="-1">{copy(DISPLAY_NAME)}</h1>
         <p class="lobby-role">{copy(ROLE)}</p>
       </div>
       <nav class="lobby-doors" aria-label="{t("مداخل المعرض", "Gallery entrances")}">{entrances}</nav>
@@ -224,6 +230,15 @@ def render_museum(page):
             <h3 id="experience-title" class="sr-only">{copy(EXPERIENCE_WINGS[0][1])}</h3>
             <nav class="exhibit-choices experience-exhibits" aria-label="{t("معروضات الخبرات العملية", "Professional experience exhibits")}">{archive_tabs}</nav>
 {page.experience()}
+            <section class="museum-other-side" id="other-side" aria-labelledby="other-side-title">
+              <h3 id="other-side-title">{copy(OTHER_SIDE["title"])}</h3>
+              <p>{copy(OTHER_SIDE["intro"])}</p>
+              <ul>
+                {''.join(f"<li><strong>{copy(OTHER_SIDE[key][0])}</strong> {copy(OTHER_SIDE[key][1])}</li>" for key in ("reading", "language", "story"))}
+              </ul>
+              {more_in_quick("other-side")}
+            </section>
+            <p class="museum-more-row">{more_in_quick("experience")}</p>
           </section>
           <section id="about/process" data-detail="process" data-displays="{process_data}" aria-labelledby="process-title">
             <h3 id="process-title" class="sr-only">{copy(EXPERIENCE_WINGS[1][1])}</h3>
@@ -246,8 +261,10 @@ def render_museum(page):
         <div class="room-details">
           <p class="room-intro">{t("اقترب من أي فرع لترى أين أستخدم أدواته.", "Focus a branch to see where I put its tools to work.")}</p>
 {branch_panels}
+          <p class="museum-more-row">{more_in_quick("skills")}</p>
           <details class="museum-drawer"><summary>{t("ما أتعلمه", "What I’m learning")}</summary>
-            <p>{t("أكملت دورات في مهارات الوكلاء، وتصميم أنظمة وكلاء الذكاء الاصطناعي باستخدام LangChain، وهندسة الأوامر.", "I completed courses in agent skills, agentic system design with LangChain, and prompt engineering.")}</p>
+            <p>{t("الدورات التي أكملتها:", "Courses I’ve completed:")}</p>
+            <ul class="museum-courses">{''.join(f"<li>{copy(course)}</li>" for course in COMPLETED_COURSES)}</ul>
             <p>{copy(LEARNING)}</p>
           </details>
         </div>

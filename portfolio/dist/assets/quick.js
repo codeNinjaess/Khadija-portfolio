@@ -431,10 +431,20 @@
   const scrollRegion = document.querySelector("[data-scroll-region]");
   if (scrollRegion) {
     const syncScrollRegion = () => {
-      if (scrollRegion.scrollWidth > scrollRegion.clientWidth + 1) scrollRegion.tabIndex = 0;
+      if (getComputedStyle(scrollRegion).overflowX !== "visible" && scrollRegion.scrollWidth > scrollRegion.clientWidth + 1) scrollRegion.tabIndex = 0;
       else scrollRegion.removeAttribute("tabindex");
     };
     syncScrollRegion();
     new ResizeObserver(syncScrollRegion).observe(scrollRegion);
   }
+  // Remember which mode was visited so each mode can invite the visitor to try the other one.
+  function trackModes(current) {
+    const key = mode => "portfolio-seen-" + mode;
+    const read = mode => { try { return localStorage.getItem(key(mode)) !== null; } catch { return true; } };
+    try { localStorage.setItem(key(current), "1"); } catch { /* the invitation simply stays off */ }
+    for (const link of document.querySelectorAll("[data-mode-link]")) {
+      if (!read(link.dataset.modeLink)) link.dataset.unseen = "";
+    }
+  }
+  trackModes("quick");
 })();

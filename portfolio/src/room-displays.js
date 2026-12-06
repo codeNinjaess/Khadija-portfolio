@@ -51,8 +51,8 @@ export function addDisplayFace(parent, museum, display, width, height, depth, li
     const bodySize = (archive ? 77 : compact ? 44 : 54) * (ar ? 1.19 : 1);
     const bodyFont = `400 ${bodySize}px ${stack}`;
     const body = display.lines.map(line => lines(line, bodyFont));
-    const titleStep = titleSize * (ar ? .85 : .94);
-    const bodyStep = bodySize * (ar ? .89 : 1.09);
+    const titleStep = titleSize * (ar ? .92 : .94);
+    const bodyStep = bodySize * (ar ? .98 : 1.09);
     const textHeight = title.length * titleStep + 35 +
       body.reduce((sum, rows) => sum + rows.length * bodyStep + 8, 0);
     const pictureHeight = image?.naturalWidth ? Math.min(h * .44, Math.max(0, h - textHeight - 100),

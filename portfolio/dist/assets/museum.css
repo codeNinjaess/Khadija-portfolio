@@ -693,3 +693,12 @@ html:has(.museum-ready:not([data-active="lobby"], [data-active="work"])) { scrol
 @media (max-height: 500px) and (orientation: landscape) {
   .museum-ready .museum-room:has(.room-stage) .museum-title { font-size: clamp(1.5rem, 3.8vw, 2rem); }
 }
+.museum-more { display: inline-flex; align-items: center; min-block-size: 2.5rem; color: #ffb9ce; font-weight: 700; text-underline-offset: .25em; }
+.museum-more:hover { color: #fff2e2; }
+.museum-more-row { margin: .6rem 0 0; }
+.museum-other-side { margin-block-start: 1rem; padding: .85rem; border-radius: .6rem; background: #341323; border-inline-start: 3px solid #be5477; }
+.museum-other-side h3 { font-size: 1.2rem; margin-block-end: .3rem; }
+.museum-other-side p, .museum-other-side li { color: var(--museum-muted); }
+.museum-other-side ul { margin: .5rem 0 0; padding-inline-start: 1.1rem; }
+.museum-other-side li + li { margin-block-start: .45rem; }
+.museum-other-side strong { color: var(--museum-text); }

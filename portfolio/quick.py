@@ -1,10 +1,10 @@
 """Render the standard, scrollable portfolio from the museum’s bilingual content."""
 import re
-from copy import deepcopy
 from html import escape
 from urllib.parse import quote
 
-from content import COMPLETED_COURSES, EMAIL, EXPERIENCE, GITHUB, LINKEDIN, PAPER, PHASES, RECOGNITION
+from content import (COMPLETED_COURSES, DISPLAY_NAME, EMAIL, EXPERIENCE, GITHUB, LINKEDIN, NASEEJ_EVENTS, OTHER_SIDE, PAPER,
+                     PHASES, RECOGNITION)
 from museum import BRANCHES, PROCESS_DISPLAYS
 from project_gallery import EXHIBITS, RESOURCES, WALLS, asset_list, cover_for, local_asset
 
@@ -15,72 +15,17 @@ ORG_LOGOS = {"Naseej AI Lab": "naseej", "Arees": "arees", "King Saud University"
 # Honors documented alongside a project in content.py.
 HONOR_PROJECTS = {"Second place · AtharTech": "tamassak"}
 
-# Quick Mode copy that differs from the museum's shared content.py. The museum keeps using content.py unchanged.
-QUICK_NAME = ("م. خديجة الأنصاري", "Eng. Khadija Al-Ansari")
-QUICK_COURSES = (
-    COMPLETED_COURSES[0],
-    (COMPLETED_COURSES[1][0], "AI agent system design with LangChain"),
-    COMPLETED_COURSES[2],
-    ("تجربة العمل الافتراضي - محلل بيانات في stc", "Virtual work experience – Data Analyst at stc"),
-)
-# The hackathon moved from awards to Naseej experience, where it sits with the AI exhibition.
-QUICK_AWARDS = (
-    (("المركز الأول · أفضل قصة قصيرة", "First place · Best short story"),
-     ("فوز بالمركز الأول في فئة أفضل قصة قصيرة في المؤتمر العلمي الرابع عشر.", "Won first place in the best short story category at the 14th Scientific Conference."), None),
-    (("المركز الثاني · أفضل قصة قصيرة", "Second place · Best short story"),
-     ("فوز بالمركز الثاني في فئة أفضل قصة قصيرة في المؤتمر العلمي الثالث عشر.", "Won second place in the best short story category at the 13th Scientific Conference."), None),
-)
-NASEEJ_EVENTS = (
-    (("هاكاثون الحلول المبتكرة لجودة الحياة", "Innovative Solutions for Quality of Life Hackathon"),
-     ("ممثلة عن نسيج، الجهة الراعية، في فعالية جامعة الأميرة نورة بنت عبدالرحمن.", "Represented Naseej, a sponsor, at the Princess Nourah bint Abdulrahman University event."),
-     "https://pnuhackathon.com/"),
-    (("معرض الذكاء الاصطناعي «الحاضر يصنع المستقبل»", "Artificial Intelligence Exhibition “The Present Creates the Future”"), None, None),
-)
-AREES_SUMMARY_EN = ("I helped design and develop the Rawaa Othman website for the Bir Othman project using Figma and WordPress. "
-                    "I compared site-building tools, researched the well’s history, and drafted requirements and interfaces for the site’s pages. "
-                    "An AI assistant and a 360° tour were explored as concepts.")
-MAJARAT_CONTRIBUTION = (
-    "طورت مستويات يتدرب فيها الطلاب على بناء الجمل العربية ويستكشفون كيف تنتشر البذور. أعددت بنوك المفردات والجمل التي تقوم عليها تمارين القواعد، ودمجت تلميحات عربية مدعومة بالذكاء الاصطناعي تستجيب لأخطاء الطلاب. كما بنيت شاشات المخزون والتخصيص الأولية ليستخدم الطلاب المكافآت التي حصلوا عليها في تخصيص رائدهم الفضائي وصاروخهم.",
-    "I developed levels where students practice building Arabic sentences and explore how seeds spread. I created the vocabulary and sentence banks behind the grammar exercises and integrated AI-powered Arabic hints that respond to students’ mistakes. I also built the initial inventory and customization screens so students could use the rewards they earned to personalize their astronaut and rocket.",
-)
-MAJARAT_CREDITS = (
-    "الفريق: خديجة الأنصاري، جود الشهري، فاطمة مقلد، نوف الكثيري، زينة عنبر. الإشراف: د. منيرة الدليمي.",
-    "Team: Khadija Al-Ansari, Jood Al-Shehri, Fatema Maklad, Zinah Anbar and Nouf Alkathiri. Supervisor: Dr. Monira Aldelaimi.",
-)
-LUQATA_CONTRIBUTION = [
-    ("بنيت شاشة الإبلاغ عن المفقودات ليصف المستخدمون ما فقدوه ويرفقوا صورة. وأضفت مرشحات تتيح تضييق منشورات المفقودات والموجودات دون التمرير عبر الموجز بالكامل.",
-     "I built the lost-item reporting screen so users could describe what they lost and attach a photo. I also added filters so users could narrow down lost and found posts without scrolling through the entire feed."),
-    ("بنيت شاشة الإشعارات داخل التطبيق ونفذت تنبيهات Firebase للمطابقات المحتملة والرسائل الجديدة. يستطيع المستخدم فتح المحادثة مباشرة من التنبيه لتنسيق استعادة الغرض.",
-     "I built the in-app notifications screen and implemented Firebase push alerts for item matches and new messages. Users could open a conversation directly from an alert to coordinate getting an item back."),
-    ("أضفت مراقبة Firebase لقياس الوقت اللازم لتقديم بلاغ فقد، وكتبت اختبارات k6 لفحص سلوك التسجيل وتسجيل الدخول عندما يحاول عدد كبير من المستخدمين ذلك في آن واحد.",
-     "I added Firebase monitoring to measure how long it took to submit a lost-item report and wrote k6 tests to check how sign-up and sign-in behaved when many users tried them at once."),
-]
+# Quick Mode keeps only presentation-specific helpers; shared copy lives in content.py.
 CASE_FIELDS = (
     ("المشكلة", "Problem"), ("الجمهور", "Audience"), ("حالة المشروع", "Project status"),
     ("مساهمتي", "My contribution"), ("قرار في التصميم", "A design decision"), ("النتيجة", "Documented outcome"),
 )
-# A None value drops the field. Majarat Noor's design decision is no longer shown in Quick Mode.
+# A None value drops the field (Majarat Noor's design decision is not shown in either mode).
 RESOURCE_LABELS = {
     ("majarat-noor", "part-1"): ("مسار اللعبة - الجزء الأول", "Game path – Part one"),
     ("majarat-noor", "part-2"): ("مسار اللعبة - الجزء الثاني", "Game path – Part two"),
 }
 HIDDEN_RESOURCES = {("unibites", "cover")}
-
-
-def quick_exhibits():
-    exhibits = dict(EXHIBITS)
-    for slug, contribution, credits in (("majarat-noor", MAJARAT_CONTRIBUTION, MAJARAT_CREDITS), ("luqata", LUQATA_CONTRIBUTION, None)):
-        name, kind, summary, case = exhibits[slug]
-        case = deepcopy(case)
-        case["details"][3] = contribution
-        if slug == "majarat-noor":
-            case["details"][4] = None
-            case["credits"] = credits
-        exhibits[slug] = (name, kind, summary, case)
-    return exhibits
-
-
-QUICK_EXHIBITS = quick_exhibits()
 
 
 def resource_label(slug, key, label):
@@ -141,42 +86,42 @@ def chips(page, items):
 
 
 def other_side(page):
-    t = page.t
+    t, copy = page.t, page.copy
     shelf = "".join(book(page, *entry) for entry in BOOKS)
     subject = quote(t("المزيد من قصصك", STORY_MAIL), safe="")
     return f"""
     <section class="quick-section quick-other" id="other-side" aria-labelledby="quick-other-title">
       <div class="quick-wrap">
         <div class="quick-other-intro">
-          <h2 id="quick-other-title">{t("الجانب الآخر مني", "The other side of me")}</h2>
-          <p>{t("بعيدًا عن الشاشة، أنا قارئة وكاتبة قصص، يجذبني التاريخ والفلسفة واللغة.", "Away from the screen, I’m a reader and a storyteller, drawn to history, philosophy, and language.")}</p>
+          <h2 id="quick-other-title">{copy(OTHER_SIDE["title"])}</h2>
+          <p>{copy(OTHER_SIDE["intro"])}</p>
         </div>
         <div class="quick-other-grid">
           <article class="quick-tile quick-tile-reading">
-            <img class="quick-tile-photo" src="{page.asset("other/library.webp")}" alt="" width="1500" height="1000" loading="lazy" decoding="async">
+            <img class="quick-tile-photo" src="{page.asset("other/library.webp")}" alt="" width="1100" height="733" loading="lazy" decoding="async">
             <div class="quick-tile-body">
               <div class="quick-tile-copy">
                 {chips(page, (("التاريخ", "History"), ("الفلسفة", "Philosophy"), ("الروايات", "Novels"), ("عربي وإنجليزي", "Arabic & English")))}
-                <h3>{t("القراءة", "Reading")}</h3>
-                <p>{t("قارئة شغوفة بالتاريخ والفلسفة والروايات، بالعربية والإنجليزية. أقرأ الكلاسيكيات، لكنني قارئة نهمة للأدب المعاصر.", "An avid reader of history, philosophy, and novels in both Arabic and English. I read the classics, but I’m a voracious reader of contemporary fiction.")}</p>
+                <h3>{copy(OTHER_SIDE["reading"][0])}</h3>
+                <p>{copy(OTHER_SIDE["reading"][1])}</p>
               </div>
               <div class="quick-shelf" role="group" aria-label="{t("من رواياتي المفضلة", "Among my favorites")}">{shelf}</div>
             </div>
           </article>
           <article class="quick-tile quick-tile-language">
-            <img class="quick-tile-photo" src="{page.asset("other/calligraphy.webp")}" alt="" width="1400" height="1030" loading="lazy" decoding="async">
+            <img class="quick-tile-photo" src="{page.asset("other/calligraphy.webp")}" alt="" width="1000" height="736" loading="lazy" decoding="async">
             <div class="quick-tile-body">
               <div class="quick-tile-copy">
                 {chips(page, (("الإعراب", "I‘rab"), ("الشعر الجاهلي", "Pre-Islamic poetry")))}
-                <h3>{t("الإعراب والشعر الجاهلي", "Arabic grammar & pre-Islamic poetry")}</h3>
-                <p>{t("أحب الإعراب والنحو، وأطرب لمعلقات الشعر الجاهلي كمعلقة عمرو بن كلثوم.", "I love i‘rab and Arabic grammar, and I’m moved by the pre-Islamic Mu‘allaqat, such as the Mu‘allaqa of Amr ibn Kulthum.")}</p>
+                <h3>{copy(OTHER_SIDE["language"][0])}</h3>
+                <p>{copy(OTHER_SIDE["language"][1])}</p>
               </div>
             </div>
           </article>
           <article class="quick-tile quick-tile-story">
             <div class="quick-story-copy">
-              <h3>{t("كتابة القصص", "Writing stories")}</h3>
-              <p>{t("أحب كتابة القصص، وهذه تشويقة من إحدى قصصي.", "I love writing stories. Here’s a teaser from one of mine.")}</p>
+              <h3>{copy(OTHER_SIDE["story"][0])}</h3>
+              <p>{copy(OTHER_SIDE["story"][1])}</p>
             </div>
             <ul class="quick-awards">
                 <li><strong>{t("المركز الأول", "First place")}</strong><span>{t("أفضل قصة قصيرة · المؤتمر العلمي الرابع عشر", "Best short story · 14th Scientific Conference")}</span></li>
@@ -196,7 +141,7 @@ def other_side(page):
 
 
 def quick_logo(page, cream):
-    return page.logo(cream=cream).replace(page.t("خديجة الأنصاري", "Khadija Al-Ansari"), page.copy(QUICK_NAME))
+    return page.logo(cream=cream).replace(page.t("خديجة الأنصاري", "Khadija Al-Ansari"), page.copy(DISPLAY_NAME))
 
 
 def tags(items):
@@ -255,9 +200,9 @@ def tool_uses(page, slug, tools, project_slugs):
         pattern = re.compile(r"(?<![\w#])" + re.escape(tool) + r"(?![\w#])", re.IGNORECASE)
         uses = []
         for project in project_slugs:
-            if project not in QUICK_EXHIBITS:
+            if project not in EXHIBITS:
                 continue
-            name, kind, summary, case = QUICK_EXHIBITS[project]
+            name, kind, summary, case = EXHIBITS[project]
             text = " ".join((name[1], kind[1], summary[1], " ".join(case["tags"]) if case else ""))
             if pattern.search(text):
                 cover = cover_for(project)
@@ -287,7 +232,7 @@ def timeline(page):
     t, copy = page.t, page.copy
     degree_name, degree_summary, _ = RECOGNITION[0]
     degree = tuple(text.rsplit(" · ", 1) for text in degree_summary)
-    items = [(role, organization, date, (summary[0], AREES_SUMMARY_EN) if organization[1] == "Arees" else summary)
+    items = [(role, organization, date, summary)
              for organization, role, date, summary in EXPERIENCE]
     items.append(((degree[0][0], degree[1][0]), degree_name, (degree[0][1], degree[1][1]), None))
     entries = []
@@ -304,8 +249,7 @@ def timeline(page):
 def honors(page):
     t, copy = page.t, page.copy
     cards = []
-    kept = [record for record in RECOGNITION[1:-1] if record[0][1] != "Innovative Solutions for Quality of Life Hackathon"]
-    for name, summary, url in (*QUICK_AWARDS, *kept):
+    for name, summary, url in RECOGNITION[1:-1]:
         project = HONOR_PROJECTS.get(name[1])
         cover = cover_for(project) if project else None
         thumb = f'<img class="quick-honor-thumb" src="{local_asset(page, cover)}" alt="" loading="lazy" decoding="async">' if cover else ""
@@ -334,7 +278,7 @@ def showcase(page):
     t, copy = page.t, page.copy
     panels = []
     for slug in FEATURED:
-        name, kind, summary, case = QUICK_EXHIBITS[slug]
+        name, kind, summary, case = EXHIBITS[slug]
         cover = cover_for(slug)
         key, label, media_kind, pattern = RESOURCES[slug][0]
         label = resource_label(slug, key, label)
@@ -404,9 +348,9 @@ def project_card(page, slug):
     t, copy = page.t, page.copy
     if slug == "tamakkan":
         return f"""<article class="quick-project quick-locked" id="{slug}">
-  <div class="quick-project-copy"><h4 id="quick-project-title-{slug}">{t("تمكن", "Tamakkan")}</h4><p class="quick-label">{t("قريبًا", "Coming soon")}</p></div>
+  <div class="quick-project-copy"><h4 id="quick-project-title-{slug}">{t("تَمَكَّن", "Tamakkan")}</h4><p class="quick-label">{t("قريبًا", "Coming soon")}</p></div>
 </article>"""
-    name, kind, summary, case = QUICK_EXHIBITS[slug]
+    name, kind, summary, case = EXHIBITS[slug]
     cover = cover_for(slug)
     image = f'<div class="quick-project-cover"><img src="{local_asset(page, cover)}" alt="" loading="lazy" decoding="async"></div>' if cover else ""
     action = ""
@@ -428,10 +372,10 @@ def project_folders(page, slugs):
     for slug in slugs:
         coming_soon = slug == "tamakkan"
         if coming_soon:
-            name = ("تمكن", "Tamakkan")
+            name = ("تَمَكَّن", "Tamakkan")
             kind = ("قريبًا", "Coming soon")
         else:
-            name, kind, *_ = QUICK_EXHIBITS[slug]
+            name, kind, *_ = EXHIBITS[slug]
         cover = None if coming_soon else cover_for(slug)
         artwork = f'<img src="{local_asset(page, cover)}" alt="" loading="lazy" decoding="async">' if cover else ""
         folders.append(f"""<a class="quick-folder" href="#{slug}">
@@ -462,10 +406,10 @@ def render_quick_body(page):
     nav = f'<nav data-section-nav aria-label="{t("التنقل الرئيسي", "Main navigation")}">{nav_links}</nav>'
     other = "ar" if page.en else "en"
     switch = page.url("quick/" if page.en else "en/quick/")
-    name = copy(QUICK_NAME)
+    name = copy(DISPLAY_NAME)
     hero_name = 'Eng. Khadija <span class="quick-surname">Al-Ansari</span>' if page.en else name
     courses = ''.join(f'<li><span class="quick-course-index" aria-hidden="true">{t(str(index).translate(ARABIC_DIGITS), str(index))}</span><h4>{copy(course)}</h4></li>'
-                      for index, course in enumerate(QUICK_COURSES, 1))
+                      for index, course in enumerate(COMPLETED_COURSES, 1))
     project_slugs = sorted((slug for _, _, slugs in WALLS for slug in slugs), key=lambda slug: slug == "tamakkan")
     projects = ''.join(project_card(page, slug) for slug in project_slugs)
     skills = ''.join(f'<article class="quick-skill" id="{slug}"><div><h3>{copy(title)}</h3><p>{copy(summary)}</p></div>'
@@ -485,7 +429,7 @@ def render_quick_body(page):
       <a class="quick-brand" href="#home">{quick_logo(page, cream=False)}<img class="quick-brand-on-dark" src="{page.asset('logo-cream-300.webp')}" alt="" width="300" height="111"></a>
       {nav}
       <div class="quick-header-actions">
-        <a class="quick-switch" href="{page.home}">{t("المعرض ثلاثي الأبعاد", "3D Museum")}</a>
+        <a class="quick-switch" data-mode-link="museum" href="{page.home}">{t("المعرض ثلاثي الأبعاد", "3D Museum")}</a>
         <a class="quick-language" data-quick-language href="{switch}" lang="{other}" hreflang="{other}" dir="auto">{"العربية" if page.en else "English"}</a>
         <details class="quick-menu" data-quick-menu>
           <summary><span class="quick-menu-icon" aria-hidden="true"></span><span class="quick-menu-label">{t("القائمة", "Menu")}</span></summary>
@@ -586,6 +530,15 @@ def render_quick_body(page):
             {carousel_controls(page, t("الخطوة السابقة", "Previous step"), t("الخطوة التالية", "Next step"), count=False)}
           </div>
         </div>
+      </div>
+    </section>
+    <section class="quick-section quick-invite" id="museum" aria-labelledby="quick-museum">
+      <div class="quick-wrap quick-invite-inner">
+        <div>
+          <h2 id="quick-museum">{t("جولة في المعرض ثلاثي الأبعاد", "Take the 3D museum tour")}</h2>
+          <p>{t("هذه الصفحة هي الصورة السريعة. وإن أردت أن تتجول بين أعمالي وخبراتي وأدواتي كأنك في معرض حقيقي، فالمعرض ثلاثي الأبعاد بانتظارك.", "This page is the quick version. If you’d rather wander through my work, experience, and tools as if in a real gallery, the 3D museum is waiting.")}</p>
+        </div>
+        <a class="quick-button" data-mode-link="museum" href="{page.home}">{t("ادخل المعرض", "Enter the museum")}<span class="quick-direction" aria-hidden="true">→</span></a>
       </div>
     </section>
     <section class="quick-section quick-tint" id="contact" aria-labelledby="quick-contact">

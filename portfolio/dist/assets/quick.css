@@ -1185,3 +1185,9 @@ html:has(.quick-project-dialog[open]) { overflow: hidden; }
   .quick-book + .quick-book:hover img { translate: 0 -.6rem; rotate: 3deg; }
   .quick-tile-story:hover .quick-manuscript { rotate: -.7deg; }
 }
+.quick-invite { --quick-accent: var(--quick-accent-on-dark); background: var(--quick-deep); color: var(--quick-cream, #fff3e4); }
+.quick-invite-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem 2.5rem; }
+.quick-invite h2 { margin-block-end: .6rem; font-size: clamp(1.6rem, 3.6vw, 2.5rem); }
+.quick-invite p { max-inline-size: 52ch; color: var(--quick-muted-on-dark); }
+.quick-invite .quick-button { color: var(--quick-deep); }
+.quick-invite [data-unseen]::after { display: none; }
