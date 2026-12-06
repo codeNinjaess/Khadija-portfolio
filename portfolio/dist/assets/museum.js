@@ -35,6 +35,27 @@
   let previousWing;
   let navigationTipHandled = false;
 
+  // After the visitor has walked through two rooms and is back in the foyer, offer the Quick view.
+  const invite = museum.querySelector("[data-museum-invite]");
+  const roomsKey = "museum-rooms-visited";
+  const inviteKey = "museum-invite-dismissed";
+  function updateInvite(room) {
+    let visited = [], dismissed = false;
+    try {
+      visited = JSON.parse(sessionStorage.getItem(roomsKey) || "[]");
+      dismissed = sessionStorage.getItem(inviteKey) !== null;
+      if (room !== "lobby" && !visited.includes(room)) {
+        visited.push(room);
+        sessionStorage.setItem(roomsKey, JSON.stringify(visited));
+      }
+    } catch { /* without storage the invitation stays hidden */ }
+    invite.hidden = room !== "lobby" || visited.length < 2 || dismissed;
+  }
+  invite.querySelector("[data-invite-dismiss]").addEventListener("click", () => {
+    invite.hidden = true;
+    try { sessionStorage.setItem(inviteKey, "1"); } catch { /* ignored */ }
+  });
+
   function updateNavigationTip(inLobby) {
     navigationTip.hidden = true;
     if (inLobby || navigationTipHandled) return;
@@ -76,6 +97,7 @@
     const changedWing = active.key === "about" && previousWing !== active.wing;
     const inLobby = active.key === "lobby";
     museum.dataset.active = active.key;
+    updateInvite(active.key);
     actionsToggle.hidden = inLobby;
     if (changedRoom) updateNavigationTip(inLobby);
     if (changedRoom || changedWorkView) {

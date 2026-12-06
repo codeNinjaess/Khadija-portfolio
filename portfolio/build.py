@@ -185,9 +185,9 @@ class Page:
             theme_color = "#180006"
             body = render_museum(self)
             enhancements = (
-                f'<link rel="stylesheet" href="{self.asset("museum.css")}?v=6">'
+                f'<link rel="stylesheet" href="{self.asset("museum.css")}?v=7">'
                 f'<link rel="stylesheet" href="{self.asset("project-gallery.css")}?v=3">'
-                f'<script defer src="{self.asset("museum.js")}?v=4"></script>'
+                f'<script defer src="{self.asset("museum.js")}?v=5"></script>'
                 f'<script defer src="{self.asset("project-exhibit.js")}"></script>'
                 f'<script defer src="{self.asset("museum-scene.js")}?v=4"></script>'
             )

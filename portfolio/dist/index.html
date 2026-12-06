@@ -15,7 +15,7 @@
   <title>م. خديجة الأنصاري</title>
   <link rel="icon" href="assets/logo-burgundy-300.webp" type="image/webp">
   <link rel="stylesheet" href="assets/site.css?v=4">
-  <link rel="stylesheet" href="assets/museum.css?v=6"><link rel="stylesheet" href="assets/project-gallery.css?v=3"><script defer src="assets/museum.js?v=4"></script><script defer src="assets/project-exhibit.js"></script><script defer src="assets/museum-scene.js?v=4"></script>
+  <link rel="stylesheet" href="assets/museum.css?v=7"><link rel="stylesheet" href="assets/project-gallery.css?v=3"><script defer src="assets/museum.js?v=5"></script><script defer src="assets/project-exhibit.js"></script><script defer src="assets/museum-scene.js?v=4"></script>
 </head>
 <body>
 
@@ -40,12 +40,6 @@
         <a class="museum-mode-switch" data-mode-link="quick" href="quick/index.html">العرض السريع</a>
         <a class="museum-language" data-language href="en/index.html" lang="en" hreflang="en" dir="auto">English</a>
         <div class="museum-contact-links">
-          <a href="https://wa.me/96562281293" target="_blank" rel="noopener noreferrer" aria-label="محادثة عبر واتساب" title="WhatsApp">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M20.8 11.8a8.8 8.8 0 0 1-13.2 7.6L3 20.7l1.3-4.5a8.8 8.8 0 1 1 16.5-4.4Z" stroke="#64e69a" stroke-width="1.7" stroke-linejoin="round"/>
-              <path d="M8 7.3c.3-.3 1-.3 1.2.1l1 2c.2.4-.2.8-.6 1.2-.3.4.5 1.4 1.4 2.1.8.7 1.8 1.2 2.1.8.5-.6.8-1.1 1.3-.9l2 1c.4.2.3.6.2 1-.2.9-1.1 1.5-2.2 1.5-2.7-.2-6.4-3.2-7.1-6.1-.3-1.2 0-2 .7-2.7Z" fill="#64e69a"/>
-            </svg>
-          </a>
           <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=kadijanom%40gmail.com" target="_blank" rel="noopener noreferrer" aria-label="إرسال رسالة عبر Gmail" title="Gmail">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 7v12" stroke="#79aaff"/>
@@ -59,6 +53,14 @@
       <a class="museum-mode-switch" data-mode-link="quick" href="quick/index.html">العرض السريع</a>
     </div>
   </header>
+  <aside class="museum-invite" data-museum-invite hidden aria-labelledby="museum-invite-title">
+    <div class="museum-invite-copy">
+      <strong id="museum-invite-title">جولة في العرض السريع</strong>
+      <p>انتهت جولتك بين الغرف. وإن أردت كل شيء في صفحة واحدة، فالعرض السريع يجمع أعمالي وخبراتي وأدواتي.</p>
+    </div>
+    <a class="museum-cta museum-invite-link" data-mode-link="quick" href="quick/index.html">افتح العرض السريع<span aria-hidden="true"> ↗</span></a>
+    <button type="button" class="museum-invite-close" data-invite-dismiss aria-label="إغلاق"><span aria-hidden="true">×</span></button>
+  </aside>
   <details class="museum-navigation-tip" data-navigation-tip open hidden>
     <summary>إرشادات التنقل</summary>
     <p>انقر على اللوحة المشروع للتنقل داخل الجناح، واسحب بإصبعك أو اضغط على الأسهم للتنقل بين الأجنحة والغرف.</p>
@@ -77,6 +79,7 @@
 <section id="work" class="museum-room project-gallery" data-room="work" aria-labelledby="work-title">
   <div class="project-heading">
     <h2 id="work-title" class="museum-title projects-title" tabindex="-1">المشاريع</h2>
+    <a class="museum-room-quick" data-mode-link="quick" href="quick/index.html#work">المزيد في العرض السريع<span aria-hidden="true"> ↗</span></a>
     <nav class="room-navigation" data-room-navigation dir="ltr" aria-label="التنقل داخل الغرفة"
   data-overview-label="عرض الغرفة كاملة" data-lobby-label="العودة إلى اللوبي"
   data-wall-back-label="العودة إلى الجدار" hidden>
@@ -292,6 +295,7 @@
       <div class="museum-panel">
         <div class="room-heading">
           <h2 id="about-title" class="museum-title" tabindex="-1">خبراتي</h2>
+          <a class="museum-room-quick" data-mode-link="quick" href="quick/index.html#experience">المزيد في العرض السريع<span aria-hidden="true"> ↗</span></a>
           <nav class="room-navigation" data-room-navigation dir="ltr" aria-label="التنقل داخل الغرفة"
   data-overview-label="عرض الغرفة كاملة" data-lobby-label="العودة إلى اللوبي"
   data-wall-back-label="العودة إلى الجدار" hidden>
@@ -374,6 +378,7 @@
         <div class="room-heading">
           <p class="museum-kicker">شجرة المعرفة</p>
           <h2 id="knowledge-title" class="museum-title" tabindex="-1">المعرفة والأدوات</h2>
+          <a class="museum-room-quick" data-mode-link="quick" href="quick/index.html#skills">المزيد في العرض السريع<span aria-hidden="true"> ↗</span></a>
           <nav class="room-navigation" data-room-navigation dir="ltr" aria-label="التنقل داخل الغرفة"
   data-overview-label="عرض الغرفة كاملة" data-lobby-label="العودة إلى اللوبي"
   data-wall-back-label="العودة إلى الجدار" hidden>

@@ -702,3 +702,36 @@ html:has(.museum-ready:not([data-active="lobby"], [data-active="work"])) { scrol
 .museum-other-side ul { margin: .5rem 0 0; padding-inline-start: 1.1rem; }
 .museum-other-side li + li { margin-block-start: .45rem; }
 .museum-other-side strong { color: var(--museum-text); }
+.museum-room-quick { display: inline-flex; align-items: center; min-block-size: 2.25rem; padding: .2rem .7rem; border: 1px solid #f4b0c267; border-radius: .62rem; background: #581d39; color: var(--museum-text); font-size: .8125rem; font-weight: 700; text-decoration: none; }
+.museum-room-quick:hover { background: #72314c; }
+.museum-invite {
+  position: fixed;
+  z-index: 8;
+  inset-inline: 1rem;
+  inset-block-end: 5.25rem;
+  inline-size: min(34rem, calc(100% - 2rem));
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: .5rem .9rem;
+  padding: .8rem .9rem;
+  border: 1px solid #f4b0c267;
+  border-radius: .9rem;
+  background: #240a18f2;
+  color: var(--museum-text);
+  box-shadow: 0 .8rem 2rem #0009;
+}
+.museum-invite[hidden] { display: none; }
+.museum-invite strong { display: block; font-size: 1rem; }
+.museum-invite p { margin: .15rem 0 0; color: var(--museum-muted); font-size: .8125rem; line-height: 1.5; }
+.museum-invite-close { inline-size: 2.5rem; block-size: 2.5rem; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 1.5rem; cursor: pointer; }
+.museum-invite-close:hover { background: #ffcbce19; }
+@media (max-width: 34rem) {
+  .museum-invite { grid-template-columns: minmax(0, 1fr) auto; inset-block-end: 6.5rem; }
+  .museum-invite-copy { grid-column: 1 / -1; }
+}
+.museum-invite-link { display: inline-flex; align-items: center; min-block-size: 2.5rem; padding: .3rem .9rem; border-radius: .62rem; background: #ffb9ce; color: #27091d !important; font-weight: 750; text-decoration: none !important; white-space: nowrap; }
+.museum-invite-link:hover { background: #ffd2df; }
+.museum-invite [data-unseen]::after { display: none; }
+.museum-room-quick[data-unseen]::after { display: none; }
