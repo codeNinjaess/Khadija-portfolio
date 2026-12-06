@@ -13,7 +13,7 @@ OUT = Path(__file__).resolve().parent / "dist"
 BASE_URL = environ.get("PORTFOLIO_BASE_URL", "").rstrip("/")
 NAV = [
     ("work", ("الأعمال", "Work")), ("experience", ("الخبرة", "Experience")),
-    ("about", ("عنّي", "About")), ("contact", ("تواصل", "Contact"))
+    ("about", ("عني", "About")), ("contact", ("تواصل", "Contact"))
 ]
 FIELDS = [
     ("المشكلة", "Problem"), ("الجمهور", "Audience"), ("حالة المشروع", "Project status"),
@@ -65,7 +65,7 @@ class Page:
 <header class="masthead dark">
   <div class="wrap masthead-inner">
     <a class="brand" href="{self.home}">{self.logo()}</a>
-    <nav aria-label="{self.t("التنقّل الرئيسي", "Main navigation")}">{nav}</nav>
+    <nav aria-label="{self.t("التنقل الرئيسي", "Main navigation")}">{nav}</nav>
     <a class="language" data-language href="{self.url(switch)}" lang="{other}" hreflang="{other}" dir="auto">{label}</a>
   </div>
 </header>"""
@@ -123,7 +123,7 @@ class Page:
     <div class="research">
       <p class="eyebrow">{self.t("بحث · نسخة أولية على arXiv", "Research · arXiv preprint")}</p>
       <h3 lang="en" dir="ltr">{escape(PAPER)}</h3>
-      <p>{self.t("مؤلفة مشاركة في دراسة تقارن أنظمة التعرّف الضوئي على الحروف في الوثائق العربية والإنجليزية والفرنسية. ساهمت في كتابة المسودة ودمج نتائج التجارب.", "I co-authored a study comparing OCR systems for Arabic, English, and French documents. I contributed to drafting and incorporating experimental results.")}</p>
+      <p>{self.t("مؤلفة مشاركة في دراسة تقارن أنظمة التعرف الضوئي على الحروف في الوثائق العربية والإنجليزية والفرنسية. ساهمت في كتابة المسودة ودمج نتائج التجارب.", "I co-authored a study comparing OCR systems for Arabic, English, and French documents. I contributed to drafting and incorporating experimental results.")}</p>
       <a class="text-link" href="https://arxiv.org/abs/2610.25235">{self.t("قراءة البحث على arXiv", "Read the preprint")}</a>
     </div>"""
 

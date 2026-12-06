@@ -18,21 +18,21 @@ EXPERIENCE_WINGS = (
 )
 
 BRANCHES = (
-    ("design", ("التصميم", "Design"), ("أحوّل الاحتياجات إلى نماذج قابلة للتجربة. في أريس صمّمت صفحات رِواء عثمان في أكثر من جولة.", "I turn requirements into prototypes. At Arees I iterated on designs for the Rawaa Othman website."),
+    ("design", ("التصميم", "Design"), ("أحول الاحتياجات إلى نماذج قابلة للتجربة. في أريس صممت صفحات رَواء عثمان في أكثر من جولة.", "I turn requirements into prototypes. At Arees I iterated on designs for the Rawaa Othman website."),
      ["Figma", "UX", "3D", "User flow design"], "about/experience", ("خبرتي في أريس", "My work at Arees")),
-    ("engineering", ("هندسة البرمجيات", "Software engineering"), ("أبني تطبيقات وألعابًا تفاعلية. استخدم فريق مجرة نور Unity وC# لتحويل الدروس إلى تحديات قابلة للعب.", "I build interactive apps and games. My graduation team used Unity and C# to turn school lessons into playable challenges."),
+    ("engineering", ("هندسة البرمجيات", "Software engineering"), ("أبني تطبيقات وألعابًا تفاعلية. استخدمت في لعبة مجرة نور Unity وC# لتحويل الدروس إلى تحديات قابلة للعب.", "I build interactive apps and games. My graduation team used Unity and C# to turn school lessons into playable challenges."),
      ["Unity", "C#", "Flutter", "Python", "Java", "Figma", "Trello", "Azure DevOps"],
      "work/majarat-noor", ("استكشف مجرة نور", "Explore Majarat Noor")),
-    ("research", ("الذكاء الاصطناعي والبحث", "AI & research"), ("أهتم بتقييم الأنظمة وتحويل نتائج التجارب إلى قرارات. في نسيج ساهمت في دراسة لأنظمة التعرّف الضوئي متعددة اللغات.", "I’m interested in evaluating systems and using experimental evidence to inform decisions. At Naseej I helped research multilingual OCR systems."),
+    ("research", ("الذكاء الاصطناعي والبحث", "AI & research"), ("أهتم بتطوير الأنظمة وتجارب نماذج الذكاء الاصطناعي (ML & LLMs). في نسيج ساهمت في دراسة لأنظمة التعرف الضوئي متعددة اللغات.", "I’m interested in evaluating systems and using experimental evidence to inform decisions. At Naseej I helped research multilingual OCR systems."),
      ["OCR", "LLM prompting", "Fine tuning", "AI Research papers", "RAG", "knowledge graphs", "Agentic AI"],
      "about/experience", ("الخبرة والبحث", "Experience and research")),
 )
 
 PHASE_LINKS = (
-    ("about/experience", ("تعرّف على عملي في أريس", "See my work at Arees")),
+    ("about/experience", ("تعرف على عملي في أريس", "See my work at Arees")),
     ("knowledge/design", ("أدوات التصميم", "Explore design tools")),
     ("work/majarat-noor", ("استكشف مجرة نور", "Explore Majarat Noor")),
-    ("about/experience", ("تعرّف على خبرتي في نسيج", "See my work at Naseej")),
+    ("about/experience", ("تعرف على خبرتي في نسيج", "See my work at Naseej")),
 )
 
 PROCESS_DISPLAYS = (
@@ -138,9 +138,9 @@ def render_museum(page):
             ("أعمل معهم على تطوير حلول تقنية معززة بتقنيات الذكاء الاصطناعي", "I work with the team to develop AI-enhanced technology solutions"),
             ("سبتمبر 2026 - الآن", "September 2026 - Present"),
         ]),
-        (EXPERIENCE[1][0], [EXPERIENCE[1][1], ("موقع رِواء عثمان · Figma وWordPress", "Rawaa Othman website · Figma and WordPress"), EXPERIENCE[1][2]]),
+        (EXPERIENCE[1][0], [EXPERIENCE[1][1], ("موقع رَواء عثمان · Figma وWordPress", "Rawaa Othman website · Figma and WordPress"), EXPERIENCE[1][2]]),
         (RECOGNITION[0][0], [RECOGNITION[0][1]]),
-        (RECOGNITION[1][0], [("فريق تمسّك", "Team Tamassak")], "projects/tamassak/gameplay-poster.webp"),
+        (RECOGNITION[1][0], [("فريق تمسك", "Team Tamassak")], "projects/tamassak/gameplay-poster.webp"),
     )
     archive_slugs = ("naseej", "arees", "king-saud-university", "athartech")
     archive_labels = (("نسيج", "Naseej"), EXPERIENCE[1][0], RECOGNITION[0][0], ("AtharTech", "AtharTech"))
@@ -193,7 +193,7 @@ def render_museum(page):
     </div>
   </header>
   <details class="museum-navigation-tip" data-navigation-tip open hidden>
-    <summary>{t("إرشادات التنقّل", "Navigation help")}</summary>
+    <summary>{t("إرشادات التنقل", "Navigation help")}</summary>
     <p>{t(
         "انقر على اللوحة المشروع للتنقل داخل الجناح، واسحب بإصبعك أو اضغط على الأسهم للتنقل بين الأجنحة والغرف.",
         "Select a project panel to move within the pavilion, and swipe or use the arrows to move between pavilions and rooms.",
@@ -247,7 +247,7 @@ def render_museum(page):
           <p class="room-intro">{t("اقترب من أي فرع لترى أين أستخدم أدواته.", "Focus a branch to see where I put its tools to work.")}</p>
 {branch_panels}
           <details class="museum-drawer"><summary>{t("ما أتعلمه", "What I’m learning")}</summary>
-            <p>{t("أكملت دورات في مهارات الوكلاء، وتصميم الأنظمة باستخدام LangChain، وهندسة الأوامر.", "I completed courses in agent skills, agentic system design with LangChain, and prompt engineering.")}</p>
+            <p>{t("أكملت دورات في مهارات الوكلاء، وتصميم أنظمة وكلاء الذكاء الاصطناعي باستخدام LangChain، وهندسة الأوامر.", "I completed courses in agent skills, agentic system design with LangChain, and prompt engineering.")}</p>
             <p>{copy(LEARNING)}</p>
           </details>
         </div>
