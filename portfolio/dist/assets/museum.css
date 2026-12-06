@@ -5,7 +5,7 @@
   unicode-range: U+0600-08FF;
 }
 
-.museum {
+.museum, .entry-start, .tap-hint {
   --museum-black: #16040c;
   --museum-text: #ffeedc;
   --museum-muted: #e8c7c9;
@@ -13,6 +13,8 @@
   --museum-panel: #230b17;
   --museum-accent: #ff789f;
   --museum-edge: clamp(1.1rem, 4.4vw, 4.75rem);
+}
+.museum {
   position: relative;
   min-block-size: 100svh;
   background: var(--museum-black);
@@ -724,3 +726,93 @@ html:has(.museum-ready:not([data-active="lobby"], [data-active="work"])) { scrol
 .museum-invite-link:hover { background: #ffd2df; }
 .museum-invite [data-unseen]::after { display: none; }
 .museum-room-quick[data-unseen]::after { display: none; }
+
+/* First-visit start screen. The head script adds html.entry-open before first paint. */
+.entry-start { display: none; }
+html.entry-open .entry-start {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 70%, #6f163b, #250c1b 51%, #16040c 83%);
+  color: var(--museum-text);
+  font-family: var(--site-typeface), "Segoe UI", Arial, sans-serif;
+}
+/* The scene is covered, so leave it unrendered: its loop stops once the canvas is off screen. */
+html.entry-open .museum-visual { display: none; }
+.entry-card { inline-size: min(44rem, 100%); display: grid; gap: clamp(.8rem, 3vh, 1.4rem); justify-items: center; text-align: center; }
+.entry-title { margin: 0; font-size: clamp(1.45rem, 5vw, 2.2rem); line-height: 1.3; font-weight: 700; text-wrap: balance; }
+.entry-options { inline-size: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+.entry-option {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: .3rem;
+  min-block-size: 5.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid #f4b0c267;
+  border-radius: .9rem;
+  background: #3a1226;
+  color: var(--museum-text);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.entry-option strong { font-size: 1.2rem; line-height: 1.3; }
+.entry-option > span { color: var(--museum-muted); font-size: .95rem; line-height: 1.5; }
+.entry-option:is(:hover, :focus-visible) { background: #581d39; border-color: #ffb9ce; }
+.entry-option[data-suggested] { border-color: #ffb9ce; }
+.entry-suggested { justify-self: start; padding: .1rem .6rem; border-radius: 999px; background: #ffb9ce; color: #3a0f23; font-size: .78rem; font-style: normal; font-weight: 700; }
+.entry-suggested[hidden] { display: none; }
+.entry-language {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-inline: 1rem;
+  color: #ffb9ce;
+  font-weight: 700;
+  text-underline-offset: .28em;
+}
+.entry-language:hover { color: #fff2e2; }
+@media (max-width: 560px) {
+  .entry-options { grid-template-columns: 1fr; }
+}
+@media (max-height: 500px) {
+  .entry-card { gap: .5rem; }
+  .entry-option { min-block-size: 4.5rem; padding-block: .6rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.entry-open .entry-card { animation: entry-rise .35s ease-out both; }
+  @keyframes entry-rise { from { opacity: 0; translate: 0 .6rem; } }
+}
+
+/* Phone hint: a soft, non-blocking pill that never takes pointer events. */
+.tap-hint {
+  position: fixed;
+  z-index: 4;
+  inset-inline: 0;
+  inset-block-end: max(.75rem, env(safe-area-inset-bottom));
+  inline-size: max-content;
+  max-inline-size: calc(100% - 2rem);
+  margin-inline: auto;
+  padding: .4rem 1.1rem; /* decorative and pointer-events: none, so the 44px target size does not apply */
+  display: none;
+  align-items: center;
+  border: 1px solid #ffb9ce99;
+  border-radius: 999px;
+  background: #3a1226ee;
+  color: #ffb9ce;
+  font: 750 .95rem/1.3 var(--site-typeface), "Segoe UI", Arial, sans-serif;
+  pointer-events: none;
+}
+@media (max-width: 640px) and (pointer: coarse) {
+  .tap-hint:not([hidden]) { display: flex; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tap-hint:not([hidden]) { animation: entry-rise .4s ease-out both; }
+}

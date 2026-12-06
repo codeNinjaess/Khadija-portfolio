@@ -3,7 +3,8 @@ from html import escape
 from json import dumps
 from urllib.parse import quote
 
-from content import DISPLAY_NAME, EMAIL, EXPERIENCE, OTHER_SIDE, PHASES, RECOGNITION, ROLE
+from content import (DISPLAY_NAME, EMAIL, ENTRY, EXPERIENCE, MODE_MUSEUM, MODE_QUICK, OTHER_SIDE, PHASES,
+                     RECOGNITION, ROLE, TAP_HINT)
 from project_gallery import render_project_gallery
 
 ROOMS = (
@@ -85,13 +86,37 @@ def render_room_navigation(page):
 </nav>"""
 
 
+def render_entry(page, quick_url, switch, other):
+    """First-visit start screen. Hidden unless the head script in build.py marks the page `entry-open`."""
+    t = page.t
+    return f"""
+<div class="entry-start" data-entry hidden role="dialog" aria-modal="true" aria-labelledby="entry-title">
+  <div class="entry-card">
+    <h2 id="entry-title" class="entry-title">{t(*ENTRY["title"])}</h2>
+    <div class="entry-options">
+      <button type="button" class="entry-option" data-entry-museum>
+        <strong>{t(*MODE_MUSEUM)}</strong><span>{t(*ENTRY["museum"])}</span>
+      </button>
+      <a class="entry-option" data-entry-quick href="{quick_url}">
+        <strong>{t(*MODE_QUICK)}</strong><span>{t(*ENTRY["quick"])}</span>
+        <em class="entry-suggested" hidden>{t(*ENTRY["suggested"])}</em>
+      </a>
+    </div>
+    <a class="entry-language" href="{switch}" lang="{other}" hreflang="{other}" dir="auto">{"العربية" if page.en else "English"}</a>
+  </div>
+</div>
+<!-- aria-hidden rather than role="status": it only restates the labelled door links, and a live region
+     revealed by un-hiding is not announced reliably, so assistive tech users get no extra noise. -->
+<div class="tap-hint" data-tap-hint hidden aria-hidden="true">{t(*TAP_HINT)}</div>"""
+
+
 def render_museum(page):
     t, copy = page.t, page.copy
     other = "ar" if page.en else "en"
     switch = page.url("" if page.en else "en/")
     quick_url = page.url(page.stem + "quick/")
     mode_switch = (f'<a class="museum-mode-switch" data-mode-link="quick" href="{quick_url}">'
-                   f'{t("العرض السريع", "Quick view")}</a>')
+                   f'{t(*MODE_QUICK)}</a>')
 
     def more_in_quick(anchor):
         return (f'<a class="museum-room-quick" data-mode-link="quick" href="{quick_url}#{anchor}">'
@@ -151,6 +176,7 @@ def render_museum(page):
                              for slug, (title, *_), text in zip(archive_slugs, archive_displays, archive_descriptions, strict=True))
 
     room_navigation = render_room_navigation(page)
+    entry = render_entry(page, quick_url, switch, other)
     return f"""
 <a class="skip" href="#main">{t("انتقل إلى المحتوى", "Skip to content")}</a>
 <div class="museum" data-museum>
@@ -252,4 +278,4 @@ def render_museum(page):
       {knowledge_stage}
     </section>
   </main>
-</div>"""
+</div>{entry}"""

@@ -136,6 +136,7 @@
     if (focus && changedRoom) active.room.querySelector("h1, h2").focus({ preventScroll: true });
     if (changedRoom || changedWorkView || changedWing) window.scrollTo({ top: 0, behavior: "instant" });
     previousRoom = active.key;
+    if (!tapHint.hidden) updateTapHint();
     previousWorkView = workView;
     previousWing = active.wing;
     museum.dispatchEvent(new CustomEvent("museum:state", {
@@ -333,6 +334,105 @@
     }
   });
 
+  // First-visit helpers. The head script in the page marks `entry-open` before first paint when the start screen is due.
+  const root = document.documentElement;
+  const entry = document.querySelector("[data-entry]");
+  const entryKey = "portfolio-entry-chosen";
+  const tapHint = document.querySelector("[data-tap-hint]");
+  const tapHintKey = "portfolio-tap-hint-seen";
+  const phone = matchMedia("(max-width: 640px) and (pointer: coarse)");
+  const entryOpen = () => root.classList.contains("entry-open");
+  let tapHintDone = location.hash !== "" && location.hash !== "#lobby";
+  let tapHintTimer = 0;
+  try { tapHintDone ||= localStorage.getItem(tapHintKey) !== null; } catch { /* once per page without storage */ }
+
+  function closeEntry(chosen) {
+    if (!entryOpen()) return;
+    root.classList.remove("entry-open");
+    entry.hidden = true;
+    museum.inert = false;
+    if (chosen) try { localStorage.setItem(entryKey, "1"); } catch { /* the screen may return next visit */ }
+    const back = entry.returnTo;
+    (back && back !== document.body && document.contains(back) ? back : museum.querySelector("#lobby-title"))
+      ?.focus({ preventScroll: true });
+    scheduleTapHint();
+  }
+  function suggestQuick() {
+    if (!entryOpen()) return;
+    entry.querySelector(".entry-suggested").hidden = false;
+    entry.querySelector("[data-entry-quick]").dataset.suggested = "";
+  }
+  if (entryOpen()) {
+    entry.returnTo = document.activeElement;
+    entry.hidden = false;
+    museum.inert = true; // keeps the page behind it out of the tab order and the accessibility tree
+    entry.querySelector("[data-entry-museum]").focus({ preventScroll: true });
+    entry.querySelector("[data-entry-museum]").addEventListener("click", () => closeEntry(true));
+    entry.querySelector("[data-entry-quick]").addEventListener("click", () => {
+      try { localStorage.setItem(entryKey, "1"); } catch { /* ignored */ }
+    });
+    entry.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeEntry(false); // this load only: no flag, so the screen can return
+      } else if (event.key === "Tab") {
+        const stops = [...entry.querySelectorAll("button, a[href]")].filter(node => !node.closest("[hidden]"));
+        const first = stops[0], last = stops[stops.length - 1];
+        if (!entry.contains(document.activeElement)) {
+          event.preventDefault();
+          first.focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+    // Point lighter devices to Quick view. Never redirect.
+    if (!window.WebGL2RenderingContext || navigator.connection?.saveData || navigator.deviceMemory <= 2) suggestQuick();
+    else addEventListener("load", () => { if (!museum.classList.contains("has-scene")) suggestQuick(); });
+  }
+
+  function dismissTapHint() {
+    clearTimeout(tapHintTimer);
+    tapHint.hidden = true;
+    tapHintDone = true;
+    document.removeEventListener("pointerdown", dismissTapHint, true);
+    document.removeEventListener("keydown", dismissTapHint, true);
+    map.removeEventListener("toggle", dismissTapHint);
+  }
+  // Once, on phones, in the foyer after the start screen: a soft pill that goes away on the first interaction.
+  function updateTapHint() {
+    if (tapHintDone || !tapHint.hidden) {
+      if (!tapHint.hidden && active.key !== "lobby") dismissTapHint();
+      return;
+    }
+    if (!phone.matches || entryOpen() || active.key !== "lobby" || !navigationTip.hidden || !invite.hidden) return;
+    // Sit in the floor strip just above the floating panel, clear of the doors, nameplates and title.
+    tapHint.style.insetBlockEnd = Math.ceil(innerHeight - actions.getBoundingClientRect().top + 6) + "px";
+    tapHint.hidden = false;
+    const doorsBottom = Math.max(...[...museum.querySelectorAll(".door")].map(door => door.getBoundingClientRect().bottom));
+    if (actions.getBoundingClientRect().top - 6 - tapHint.offsetHeight < doorsBottom + 4) { // too short a screen: skip rather than cover a door
+      tapHint.hidden = true;
+      return;
+    }
+    try { localStorage.setItem(tapHintKey, "1"); } catch { /* shown once per page without storage */ }
+    tapHintTimer = setTimeout(dismissTapHint, 8000);
+    document.addEventListener("pointerdown", dismissTapHint, true);
+    document.addEventListener("keydown", dismissTapHint, true);
+    map.addEventListener("toggle", dismissTapHint);
+  }
+
+  // The doors are placed by the scene, so wait for it to lay out (after load, or after the covered canvas regains size).
+  function scheduleTapHint() {
+    if (tapHintDone) return;
+    const later = () => requestAnimationFrame(() => requestAnimationFrame(updateTapHint));
+    if (document.readyState === "complete") later();
+    else addEventListener("load", later, { once: true });
+  }
+
   museum.classList.add("museum-ready");
   if ("ResizeObserver" in window) {
     new ResizeObserver(() => {
@@ -340,6 +440,7 @@
     }).observe(header);
   }
   render();
+  scheduleTapHint();
   if (location.hash) {
     window.addEventListener("load", () => requestAnimationFrame(() => {
       window.scrollTo({ top: 0, behavior: "instant" });

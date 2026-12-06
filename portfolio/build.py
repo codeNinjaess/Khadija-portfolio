@@ -17,6 +17,14 @@ NAV = [
 ]
 
 
+# Runs in <head> so the start screen is in place before first paint. Deep links and Quick view count as a choice.
+ENTRY_FLAG = "portfolio-entry-chosen"
+ENTRY_HEAD_SCRIPT = ("<script>try{var k='" + ENTRY_FLAG + "',s=localStorage;"
+                     "if(location.hash)s.setItem(k,'1');"
+                     "else if(s.getItem(k)===null)document.documentElement.classList.add('entry-open')}catch(e){}</script>")
+QUICK_HEAD_SCRIPT = "<script>try{localStorage.setItem('" + ENTRY_FLAG + "','1')}catch(e){}</script>"
+
+
 class Page:
     def __init__(self, language, project=None, *, quick=False):
         self.language = language
@@ -174,6 +182,7 @@ class Page:
             body = render_quick(self)
             theme_color = "#fffaf7"
             enhancements = (
+                QUICK_HEAD_SCRIPT +
                 f'<link rel="stylesheet" href="{self.asset("quick.css")}?v=13">'
                 f'<script defer src="{self.asset("quick.js")}?v=5"></script>'
             )
@@ -185,9 +194,10 @@ class Page:
             theme_color = "#180006"
             body = render_museum(self)
             enhancements = (
-                f'<link rel="stylesheet" href="{self.asset("museum.css")}?v=8">'
+                ENTRY_HEAD_SCRIPT +
+                f'<link rel="stylesheet" href="{self.asset("museum.css")}?v=9">'
                 f'<link rel="stylesheet" href="{self.asset("project-gallery.css")}?v=5">'
-                f'<script defer src="{self.asset("museum.js")}?v=8"></script>'
+                f'<script defer src="{self.asset("museum.js")}?v=9"></script>'
                 f'<script defer src="{self.asset("project-exhibit.js")}"></script>'
                 f'<script defer src="{self.asset("museum-scene.js")}?v=5"></script>'
             )

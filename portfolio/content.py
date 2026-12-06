@@ -141,3 +141,14 @@ RECOGNITION = [
 
 PAPER = "Evaluating Cloud and Self-Hosted OCR Systems for Arabic, English, and French Documents: Bounding Box Detection, Text Recognition, and Mathematical Expression Recognition"
 
+
+# First-visit helpers for the museum. Mode names stay exactly as elsewhere in the site.
+MODE_QUICK = ("العرض السريع", "Quick view")
+MODE_MUSEUM = ("المعرض ثلاثي الأبعاد", "3D Museum")
+ENTRY = {
+    "title": ("كيف تود أن تتصفح الملف؟", "How would you like to explore?"),
+    "quick": ("كل أعمالي وخبراتي وأدواتي في صفحة واحدة خفيفة.", "My work, experience, and tools on one light page."),
+    "museum": ("تجوّل بين غرف المعرض وافتح الأعمال بنفسك.", "Walk through the gallery rooms and open the work yourself."),
+    "suggested": ("مقترح لجهازك", "Suggested for your device"),
+}
+TAP_HINT = ("اضغط حيث تريد الذهاب", "Tap where you want to go")
