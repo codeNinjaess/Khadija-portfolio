@@ -17,6 +17,9 @@ WALLS = (
     ("stands", ("أجنحة المشاريع", "Project stands"), ("movie-cave", "clothing-advice", "robolux", "rawaa-othman", "talaqa")),
 )
 
+# Shown by name only, as "coming soon": no description, media or exhibit page.
+LOCKED = {"tamakkan": ("تَمَكَّن", "Tamakkan"), "talaqa": ("طلاقة", "Talaqa")}
+
 MODELS = {
     "tamassak": "desktop",
     "luqata": "phone",
@@ -146,10 +149,10 @@ def wall_overview(page, wall, slugs):
     t, copy = page.t, page.copy
     panels = []
     for slug in slugs:
-        if slug == "tamakkan":
+        if slug in LOCKED:
             panels.append(f"""
-<div class="project-plaque exhibit-locked">
-  <strong>{t("تَمَكَّن", "Tamakkan")}</strong><small><i class="lock-icon" aria-hidden="true"></i>{t("قريبًا", "Coming soon")}</small>
+<div class="project-plaque exhibit-locked" data-locked="{slug}">
+  <strong>{copy(LOCKED[slug])}</strong><small><i class="lock-icon" aria-hidden="true"></i>{t("قريبًا", "Coming soon")}</small>
 </div>""")
             continue
         image = cover_for(slug)
@@ -171,7 +174,7 @@ def render_project_gallery(page, room_navigation, room_link=""):
     nav = "".join(f'<a href="#work/{wall}" data-route>{copy(name)}</a>' for wall, name, _ in WALLS)
     displays = "".join(
         wall_overview(page, wall, slugs)
-        + "".join(exhibit(page, wall, slug) for slug in slugs if slug != "tamakkan")
+        + "".join(exhibit(page, wall, slug) for slug in slugs if slug not in LOCKED)
         for wall, _, slugs in WALLS
     )
     return f"""

@@ -186,18 +186,21 @@ export function createProjectWalls(root, museum, side, { group, box, pedestal, p
       const radius = key === "galleries" ? 1.85 : 1.47;
       const p = key === "stands" ? base : group(pedestal(base, 0, 0, radius, .65), 0, .65, 0);
       glow(base, 0, 1.8, -.42, 4.4, "#db386b", .48);
-      let target;
+      let target, locked;
       switch (slug) {
         case "tamassak": target = desktop(p, slug); break;
         case "luqata": target = mobile(p, slug, false); break;
         case "majarat-noor": target = mobile(p, slug, true); break;
         case "tamakkan": closed(p); break;
+        case "talaqa": closed(locked = group(p)); locked.scale.setScalar(.65); break;
         default: target = key === "galleries" ? board(p, slug) : plinthStand(p); break;
       }
-      const label = museum.querySelector(slug === "tamakkan" ? ".exhibit-locked strong" : '[href="#work/' + slug + '"] strong');
+      const label = museum.querySelector(slug === "tamakkan" || locked ? '[data-locked="' + slug + '"] strong' : '[href="#work/' + slug + '"] strong');
       let nameplate;
       if (key === "stands") {
-        addNameplate(group(target, 0, .27, .092), label.textContent.trim(), 1.42, .29, brass, museum);
+        // A locked stand has no lectern, so its nameplate rests on top of the closed case.
+        const mount = locked ? group(p, 0, 1.22, .3) : group(target, 0, .27, .092);
+        addNameplate(mount, label.textContent.trim(), 1.42, .29, brass, museum);
       } else {
         nameplate = group(p, 0, key === "galleries" ? .24 : .16, radius - .39);
         nameplate.rotation.x = key === "galleries" ? -.38 : -.78;

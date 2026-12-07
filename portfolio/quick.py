@@ -6,7 +6,7 @@ from urllib.parse import quote
 from content import (COMPLETED_COURSES, DISPLAY_NAME, EMAIL, EXPERIENCE, GITHUB, LINKEDIN, NASEEJ_EVENTS, OTHER_SIDE, PAPER,
                      PHASES, RECOGNITION)
 from museum import BRANCHES, PROCESS_DISPLAYS
-from project_gallery import EXHIBITS, RESOURCES, WALLS, asset_list, cover_for, local_asset
+from project_gallery import EXHIBITS, LOCKED, RESOURCES, WALLS, asset_list, cover_for, local_asset
 
 FEATURED = ("majarat-noor", "tamassak", "luqata")
 ARABIC_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
@@ -346,9 +346,9 @@ def project_details(page, slug, case):
 
 def project_card(page, slug):
     t, copy = page.t, page.copy
-    if slug == "tamakkan":
+    if slug in LOCKED:
         return f"""<article class="quick-project quick-locked" id="{slug}">
-  <div class="quick-project-copy"><h4 id="quick-project-title-{slug}">{t("تَمَكَّن", "Tamakkan")}</h4><p class="quick-label">{t("قريبًا", "Coming soon")}</p></div>
+  <div class="quick-project-copy"><h4 id="quick-project-title-{slug}">{copy(LOCKED[slug])}</h4><p class="quick-label">{t("قريبًا", "Coming soon")}</p></div>
 </article>"""
     name, kind, summary, case = EXHIBITS[slug]
     cover = cover_for(slug)
@@ -370,9 +370,9 @@ def project_card(page, slug):
 def project_folders(page, slugs):
     folders = []
     for slug in slugs:
-        coming_soon = slug == "tamakkan"
+        coming_soon = slug in LOCKED
         if coming_soon:
-            name = ("تَمَكَّن", "Tamakkan")
+            name = LOCKED[slug]
             kind = ("قريبًا", "Coming soon")
         else:
             name, kind, *_ = EXHIBITS[slug]
@@ -410,7 +410,7 @@ def render_quick_body(page):
     hero_name = 'Eng. Khadija <span class="quick-surname">Al-Ansari</span>' if page.en else name
     courses = ''.join(f'<li><span class="quick-course-index" aria-hidden="true">{t(str(index).translate(ARABIC_DIGITS), str(index))}</span><h4>{copy(course)}</h4></li>'
                       for index, course in enumerate(COMPLETED_COURSES, 1))
-    project_slugs = sorted((slug for _, _, slugs in WALLS for slug in slugs), key=lambda slug: slug == "tamakkan")
+    project_slugs = sorted((slug for _, _, slugs in WALLS for slug in slugs), key=lambda slug: slug in LOCKED)
     projects = ''.join(project_card(page, slug) for slug in project_slugs)
     skills = ''.join(f'<article class="quick-skill" id="{slug}"><div><h3>{copy(title)}</h3><p>{copy(summary)}</p></div>'
                      f'<div class="quick-skill-tools">{tool_uses(page, slug, tools, project_slugs)}</div></article>'
@@ -549,7 +549,7 @@ def render_quick_body(page):
             <p class="quick-contact-location">{t("الرياض، السعودية", "Riyadh, Saudi Arabia")}</p>
             <div class="quick-email-links">
               <a class="quick-button" data-send-email href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to={quote(EMAIL, safe='')}" target="_blank" rel="noopener noreferrer">{t("راسلني عبر Gmail", "Email me via Gmail")}</a>
-              <div class="quick-email-row"><a href="mailto:{EMAIL}" lang="en" dir="ltr">{EMAIL}</a><button type="button" class="quick-copy" data-copy-email="{EMAIL}" data-copied="{t("تم النسخ", "Copied")}" hidden>{t("نسخ البريد", "Copy email")}</button></div>
+              <div class="quick-email-row"><a href="mailto:{EMAIL}" lang="en" dir="ltr">{EMAIL}</a><button type="button" class="quick-copy" data-copy-email="{EMAIL}" data-copied="{t("نُسِخ", "Copied")}" hidden>{t("نسخ البريد", "Copy email")}</button></div>
             </div>
             <div class="quick-contact-links">{channels}</div>
           </div>
