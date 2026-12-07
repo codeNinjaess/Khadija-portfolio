@@ -268,7 +268,7 @@ def switcher(page, label, panels, *, heading=""):
                        for panel, _, body in panels)
     return f"""<div class="quick-switcher" data-switcher>
   <div class="quick-switcher-heading">
-    {heading}<div class="quick-tablist" data-switcher-controls aria-label="{escape(label)}" hidden>{controls}</div>
+    {heading}<div class="quick-tablist" data-switcher-controls aria-label="{label}" hidden>{controls}</div>
   </div>
   {contents}
 </div>"""

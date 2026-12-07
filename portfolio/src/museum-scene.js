@@ -335,6 +335,7 @@ function startScene() {
     const shelf = hit("about", slug, group(archive, x, 1.65 + (i % 3) * .31, -.3 - Math.abs(offset) * .19));
     shelf.rotation.y = offset * -.033 * side;
     shelf.userData.restZ = shelf.position.z;
+    shelf.userData.restY = shelf.position.y;
     const backing = box(shelf, 0, 0, 0, .99, 2.08, .31, displayWood);
     const sheet = group(shelf, 0, 0, .15);
     shelf.userData.surfaces = [display(experience, sheet, i, .87, 1.92, true), backing];
@@ -374,7 +375,10 @@ function startScene() {
     adjustCamera(!projectApproach);
     resume();
   });
-  let screenMount, descriptionMount;
+  let screenMount, descriptionMount, captionMount;
+  // Phones and narrow windows, in either orientation. Desktop framing is left as it is.
+  const compact = () => innerWidth < 800 || (innerHeight <= 500 && innerWidth > innerHeight);
+  const phoneBoard = () => state.wall === "galleries" && compact();
   let sceneAvailable = true;
   let state, previousRoom, frame = 0, lastFrame = 0, previousTime = 0;
   let transition = 0;
@@ -433,7 +437,7 @@ function startScene() {
     const exhibit = document.getElementById("work/" + state.item);
     const slot = exhibit?.querySelector(".project-description");
     if (!slot) return;
-    descriptionMount = { fixture, exhibit, slot, text: slot.firstElementChild, corner: V(), needsGap: gapDescriptions.has(state.item) };
+    descriptionMount = { fixture, exhibit, slot, text: slot.firstElementChild, corner: V() };
     projectResize.observe(slot);
   }
 
@@ -446,6 +450,16 @@ function startScene() {
     }
     if (devicePanelDescriptions.has(state.item) && (innerWidth < 800 || innerHeight < 560)) {
       placement = "panel";
+    }
+    descriptionMount.needsGap = gapDescriptions.has(state.item);
+    if (phoneBoard()) {
+      // Under the board when upright; sideways, on the side that has no neighbouring board.
+      const empty = currentWall.fixtures.get(state.item).stand.position.x > 0 ? "right" : "left";
+      placement = innerWidth > innerHeight ? empty : "below";
+      descriptionMount.needsGap = false;
+      descriptionMount.exhibit.removeAttribute("data-description-gap");
+      museum.style.removeProperty("--description-below-space");
+      descriptionMount.slot.style.removeProperty("inline-size");
     }
     descriptionMount.placement = placement;
     descriptionMount.exhibit.dataset.descriptionPlacement = placement;
@@ -519,11 +533,13 @@ function startScene() {
 
   function fitDisplay(objects, slot) {
     const stage = canvas.getBoundingClientRect();
-    const heading = projectHeading.getBoundingClientRect();
+    // Sideways phones stack the controls above a prototype board's description, so the board can use the full height.
+    const beside = phoneBoard() && innerWidth > innerHeight;
+    const heading = beside ? stage : projectHeading.getBoundingClientRect();
     const visibleHeight = Math.min(fieldHeight, innerHeight - museumHeader.getBoundingClientRect().height);
     const left = Math.max(0, slot ? slot.left - stage.left : 0) + 12;
     const right = Math.min(fieldWidth, slot ? slot.right - stage.left : fieldWidth) - 12;
-    const top = Math.max(heading.bottom - stage.top, slot ? slot.top - stage.top : 0, 0) + 12;
+    const top = Math.max(beside ? 0 : heading.bottom - stage.top, slot ? slot.top - stage.top : 0, 0) + 12;
     const bottom = Math.min(visibleHeight, slot ? slot.bottom - stage.top : visibleHeight) - 14;
     if (right <= left || bottom <= top) return;
 
@@ -544,7 +560,8 @@ function startScene() {
         bounds.bottom = Math.max(bounds.bottom, projected.bottom);
       }
       const ratio = Math.max((bounds.right - bounds.left) / (right - left), (bounds.bottom - bounds.top) / (bottom - top));
-      if (ratio <= 1 || attempt === 3) break;
+      // Beside its description a prototype board also moves closer, until it fills its column.
+      if ((ratio <= 1 && (!beside || ratio > .96)) || attempt === 3) break;
       position.x = aim.x + (position.x - aim.x) * ratio * 1.02;
       position.z = aim.z + (position.z - aim.z) * ratio * 1.02;
     }
@@ -556,7 +573,10 @@ function startScene() {
   }
 
   function fitDevice(fixture) {
-    fitDisplay([fixture.object, fixture.nameplate], screenMount.viewer.getBoundingClientRect());
+    // There, the stand's nameplate hangs below the column, clear of the guide bar.
+    const objects = phoneBoard() && innerWidth > innerHeight ? [fixture.object] : [fixture.object, fixture.nameplate];
+    if (objects.length === 1) projectCenter.x = descriptionMount.placement === "right" ? -.59 : .59;
+    fitDisplay(objects, screenMount.viewer.getBoundingClientRect());
     updateFramingCamera();
     const { corner, screen } = screenMount;
     const topLeft = fixture.object.localToWorld(corner.clone()).project(framingCamera);
@@ -680,6 +700,8 @@ function startScene() {
     if (onFloor && innerWidth >= 800) descriptionY = .825;
     if (placement === "above" && innerWidth >= 800) descriptionY -= .023;
     if (gap) pointer.set((gap.left + gap.right) / fieldWidth - 1, 1 - (gap.top + gap.bottom) / fieldHeight);
+    else if (phoneBoard()) pointer.set(2 * (rect.left + rect.width / 2 - stage.left) / fieldWidth - 1,
+      1 - 2 * (rect.top + rect.height / 2 - stage.top) / fieldHeight);
     else pointer.set(descriptionX, 1 - 2 * descriptionY);
     ray.setFromCamera(pointer, framingCamera);
     const anchor = ray.ray.intersectPlane(descriptionPlane, V());
@@ -794,14 +816,63 @@ function startScene() {
     }
   }
 
+  function clearCaption() {
+    captionMount?.text.style.removeProperty("transform");
+    captionMount = undefined;
+  }
+
+  // Stand the board's description in the room, on the plane of the board, where the layout reserved space for it.
+  function frameCaption(surface, depth) {
+    const text = document.getElementById(state.room + "/" + state.item)?.querySelector(".museum-description");
+    if (captionMount?.text !== text) clearCaption();
+    if (!text || !sceneAvailable) return;
+    text.style.removeProperty("transform");
+    const rect = text.getBoundingClientRect();
+    const stage = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    updateFramingCamera();
+    surface.updateWorldMatrix(true, false);
+    descriptionPlane.setFromNormalAndCoplanarPoint(
+      V(0, 0, 1).transformDirection(surface.matrixWorld), surface.localToWorld(V(0, 0, depth)));
+    const onPlane = (x, y) => {
+      pointer.set(2 * (x - stage.left) / fieldWidth - 1, 1 - 2 * (y - stage.top) / fieldHeight);
+      ray.setFromCamera(pointer, framingCamera);
+      const found = ray.ray.intersectPlane(descriptionPlane, V());
+      return found && surface.worldToLocal(found);
+    };
+    const corner = onPlane(rect.left, rect.top);
+    const end = onPlane(rect.right, rect.bottom);
+    if (!corner || !end) return;
+    captionMount = {
+      text, surface, corner,
+      scaleX: (end.x - corner.x) / rect.width,
+      scaleY: (end.y - corner.y) / rect.height,
+      originX: stage.left + fieldWidth / 2 - rect.left,
+      originY: stage.top + fieldHeight / 2 - rect.top
+    };
+  }
+
+  // Sideways and very narrow phones: the two lower knowledge boards move apart to leave room for the description between them.
+  function spreadBranches() {
+    const spread = state.room === "knowledge" && state.focused && state.item === "engineering" &&
+      (innerWidth < 360 || (innerWidth > innerHeight && innerHeight <= 500));
+    const gap = innerWidth < innerHeight ? 1.7 : 1.15;
+    for (const { slug, object } of clicks.knowledge) {
+      const [, tip] = branches.find(([key]) => key === slug);
+      object.position.x = tip.x + (spread && slug !== "engineering" ? gap * Math.sign(tip.x) : 0);
+    }
+    // On phones the room's nameplate would sit behind a board's description.
+    knowledge.sign.visible = !(state.room === "knowledge" && state.focused && compact());
+  }
+
   function frameRoomDisplay() {
     const { slot, frames } = roomDisplays[state.room];
     const wing = wingDisplays[state.wing];
     const width = slot.offsetWidth;
     const height = slot.offsetHeight;
     view.goalShift = 0;
+    spreadBranches();
     if (!width || !height || !fieldHeight) return;
-    museum.style.setProperty("--room-scene-end", slot.offsetTop + height + "px");
 
     const target = state.focused && state.item !== state.wing &&
       clicks[state.room].find(pick => pick.slug === state.item);
@@ -825,8 +896,10 @@ function startScene() {
     const closeUp = target && state.room === "about";
     if (target) {
       includeFrame(target.object);
-      roomBounds.expandByVector(!closeUp ? V(.78, .74, .12)
+      roomBounds.expandByVector(!closeUp ? V(.78, .4, .12)
         : state.wing === "experience" ? V(.06, .04, .12) : V(.1, .12, .12));
+      // The raised process board still keeps its neighbours' bases above its description.
+      if (state.wing === "process") roomBounds.min.y = Math.min(roomBounds.min.y, .54);
     } else {
       for (const frame of wing?.frames ?? frames) includeFrame(frame);
       if (state.room === "knowledge") roomBounds.min.y = .45;
@@ -838,7 +911,7 @@ function startScene() {
     const center = roomBounds.getCenter(world);
     const span = roomBounds.getSize(boxCorner);
     const distance = Math.max(span.x / (2 * horizontal * .89), span.y / (2 * tangent * (closeUp ? .98 : .92)));
-    position.set(center.x, center.y, Math.max(closeUp ? 1.5 : 4.55, roomBounds.max.z + distance));
+    position.set(center.x, center.y, Math.max(target ? 1.5 : 4.55, roomBounds.max.z + distance));
     aim.set(center.x, center.y, center.z);
     // A narrow screen backs the camera far off to fit both pavilions; keep the fog behind them.
     if (state.room === "about") {
@@ -852,6 +925,8 @@ function startScene() {
     projectCenter.set(2 * (slot.offsetLeft + width / 2) / fieldWidth - 1,
       1 - 2 * (slot.offsetTop + height / 2) / fieldHeight);
     view.goalFov = 2 * Math.atan(tangent * fieldHeight / height) * 180 / Math.PI;
+    if (target) frameCaption(wing?.root ?? roots.knowledge, roomBounds.max.z);
+    else clearCaption();
   }
 
   function adjustCamera(immediate = false) {
@@ -899,7 +974,7 @@ function startScene() {
       }
       view.goalShift = 0;
       if (descriptionMount && fieldWidth && fieldHeight) {
-        if (descriptionMount.placement === "panel" && screenMount) {
+        if ((descriptionMount.placement === "panel" || phoneBoard()) && screenMount) {
           fitDevice(fixture);
         } else if (state.wall === "galleries") {
           fitDisplay([fixture.stand]);
@@ -972,6 +1047,10 @@ function startScene() {
       screenMount.screen.preview.visible = Boolean(projectApproach);
     }
     if (descriptionMount) projectSurface(descriptionMount.text, descriptionMount);
+    if (captionMount) projectSurface(captionMount.text, captionMount);
+    for (const { object } of clicks.about) {
+      if (object.userData.goalY !== undefined) object.position.y += (object.userData.goalY - object.position.y) * easing;
+    }
     renderer.render(scene, camera);
   }
 
@@ -1022,12 +1101,18 @@ function startScene() {
       canvas.animate([{ opacity: .34 }, { opacity: 1 }], { duration: 460, easing: "ease-out" });
     }
     previousRoom = state.room;
-    // The chosen experience board steps out of its row, ahead of its neighbours.
+    // The chosen experience board steps out of its row, ahead of its neighbours. Boards hanging lower
+    // than it rise level with its foot, which leaves the space below clear for its description.
+    const chosenBoard = state.room === "about" && state.focused &&
+      clicks.about.find(({ slug, object }) => slug === state.item && object.userData.restZ !== undefined);
     for (const { slug, object } of clicks.about) {
       if (object.userData.restZ === undefined) continue;
-      const chosen = state.room === "about" && state.focused && state.item === slug;
+      const chosen = chosenBoard && chosenBoard.slug === slug;
       object.position.z = object.userData.restZ + (chosen ? .75 : 0);
+      object.userData.goalY = Math.max(object.userData.restY, chosenBoard ? chosenBoard.object.userData.restY : 0);
+      if (chosen) object.position.y = object.userData.goalY;
     }
+    if (!roomDisplays[state.room]) clearCaption();
     adjustCamera(!fieldWidth || motion.matches);
     resume();
   }
@@ -1124,6 +1209,7 @@ function startScene() {
     sceneAvailable = false;
     mountScreen();
     mountDescription();
+    clearCaption();
     cameraPreview?.select();
     finishApproach();
     museum.classList.remove("has-scene");

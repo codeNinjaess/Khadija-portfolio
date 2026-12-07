@@ -42,8 +42,9 @@ class Page:
         value = escape(pair[self.en])
         if self.en:
             return value
-        return re.sub(r"[A-Za-z][A-Za-z0-9#+'-]*(?:[ .-][A-Za-z][A-Za-z0-9#+'-]*)*",
-                      lambda match: f'<bdi lang="en" dir="ltr">{match[0]}</bdi>', value)
+        # The first group keeps entities such as &amp; whole: their letters are not Latin copy.
+        return re.sub(r"(&#?\w+;)|[A-Za-z][A-Za-z0-9#+'-]*(?:[ .-][A-Za-z][A-Za-z0-9#+'-]*)*",
+                      lambda match: match[1] or f'<bdi lang="en" dir="ltr">{match[0]}</bdi>', value)
 
     def url(self, path):
         target = path + "index.html" if not path or path.endswith("/") else path
