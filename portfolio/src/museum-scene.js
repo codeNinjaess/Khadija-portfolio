@@ -248,7 +248,7 @@ function startScene() {
     const sign = group(root, ...titlePosition);
     addNameplate(sign, title.textContent.trim(), titleWidth, .48, displayBrass, museum);
     point("#ffc6a2", 68, 14, V(...fillPosition), root);
-    return { root, data: JSON.parse(source.dataset.displays), frames: [...sign.children] };
+    return { root, sign, data: JSON.parse(source.dataset.displays), frames: [...sign.children] };
   }
 
   function display(room, parent, index, width, height, light = false) {
@@ -334,12 +334,15 @@ function startScene() {
     const slug = "experience/" + experience.data[i].slug;
     const shelf = hit("about", slug, group(archive, x, 1.65 + (i % 3) * .31, -.3 - Math.abs(offset) * .19));
     shelf.rotation.y = offset * -.033 * side;
+    shelf.userData.restZ = shelf.position.z;
     const backing = box(shelf, 0, 0, 0, .99, 2.08, .31, displayWood);
     const sheet = group(shelf, 0, 0, .15);
     shelf.userData.surfaces = [display(experience, sheet, i, .87, 1.92, true), backing];
     box(archive, x, .84, shelf.position.z, .15, 1.05, .15, mat.column);
   }
   glow(archive, 0, 2.6, -1.6, 8, "#f24c74", .34);
+  // Front lights for the brass frames, the boards' backing and the podium.
+  for (const x of [-2.1, 2.1]) point("#ffe3c4", 34, 9, V(x, 3.1, 1.7), archive);
   roomDisplays.about = {
     slot: museum.querySelector("#about .room-stage"),
     frames: [...experience.frames, ...process.frames]
@@ -818,9 +821,12 @@ function startScene() {
         roomBounds.union(exhibitBounds.copy(object.geometry.boundingBox).applyMatrix4(roomFrameMatrix));
       });
     }
+    // A single board in the experience room fills the stage, so its neighbours only peek in from the sides.
+    const closeUp = target && state.room === "about";
     if (target) {
       includeFrame(target.object);
-      roomBounds.expandByVector(V(.78, state.room === "about" ? .35 : .74, .12));
+      roomBounds.expandByVector(!closeUp ? V(.78, .74, .12)
+        : state.wing === "experience" ? V(.06, .04, .12) : V(.1, .12, .12));
     } else {
       for (const frame of wing?.frames ?? frames) includeFrame(frame);
       if (state.room === "knowledge") roomBounds.min.y = .45;
@@ -831,9 +837,14 @@ function startScene() {
     const horizontal = tangent * width / height;
     const center = roomBounds.getCenter(world);
     const span = roomBounds.getSize(boxCorner);
-    const distance = Math.max(span.x / (2 * horizontal * .89), span.y / (2 * tangent * .92));
-    position.set(center.x, center.y, Math.max(4.55, roomBounds.max.z + distance));
+    const distance = Math.max(span.x / (2 * horizontal * .89), span.y / (2 * tangent * (closeUp ? .98 : .92)));
+    position.set(center.x, center.y, Math.max(closeUp ? 1.5 : 4.55, roomBounds.max.z + distance));
     aim.set(center.x, center.y, center.z);
+    // A narrow screen backs the camera far off to fit both pavilions; keep the fog behind them.
+    if (state.room === "about") {
+      scene.fog.near = Math.max(21, position.z - center.z + 5);
+      scene.fog.far = scene.fog.near + 28;
+    }
     if (wing) {
       wing.root.localToWorld(position);
       wing.root.localToWorld(aim);
@@ -998,6 +1009,9 @@ function startScene() {
     mountDescription(fixture);
     cameraPreview?.select(sceneAvailable && fixture ? state.item : undefined);
     for (const [name, root] of Object.entries(roots)) root.visible = state.room === name;
+    for (const [name, wing] of Object.entries(wingDisplays)) {
+      wing.sign.visible = !(state.room === "about" && state.focused && state.item?.startsWith(name + "/"));
+    }
     if (changed) {
       if (previousSlot) roomResize.unobserve(previousSlot);
       const nextSlot = roomDisplays[state.room]?.slot;
@@ -1008,6 +1022,12 @@ function startScene() {
       canvas.animate([{ opacity: .34 }, { opacity: 1 }], { duration: 460, easing: "ease-out" });
     }
     previousRoom = state.room;
+    // The chosen experience board steps out of its row, ahead of its neighbours.
+    for (const { slug, object } of clicks.about) {
+      if (object.userData.restZ === undefined) continue;
+      const chosen = state.room === "about" && state.focused && state.item === slug;
+      object.position.z = object.userData.restZ + (chosen ? .75 : 0);
+    }
     adjustCamera(!fieldWidth || motion.matches);
     resume();
   }

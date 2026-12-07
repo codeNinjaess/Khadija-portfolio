@@ -15,8 +15,7 @@
   const workQuickPage = workQuickLink.getAttribute("href").split("#")[0];
   const tourRooms = [...rooms.keys()].filter(room => room !== "lobby");
   const rtl = document.documentElement.dir === "rtl";
-  const navigationTip = museum.querySelector("[data-navigation-tip]");
-  const navigationTipKey = "museum-navigation-tip-seen";
+  const guide = museum.querySelector("[data-guide]");
   // Physical left-to-right order, shared by the Arabic and English scenes.
   const wings = {
     work: ["stands", "devices", "galleries"],
@@ -38,7 +37,6 @@
   let previousRoom;
   let previousWorkView;
   let previousWing;
-  let navigationTipHandled = false;
 
   const invite = museum.querySelector("[data-museum-invite]");
   const roomsKey = "museum-rooms-visited";
@@ -62,17 +60,15 @@
     try { sessionStorage.setItem(inviteKey, "1"); } catch { /* ignored */ }
   });
 
-  function updateNavigationTip(inLobby, exhibit) {
-    navigationTip.hidden = true;
-    if (inLobby || exhibit || navigationTipHandled) return;
-    navigationTipHandled = true;
-    try {
-      if (localStorage.getItem(navigationTipKey) !== null) return;
-      localStorage.setItem(navigationTipKey, "1");
-    } catch {
-      // The tip can still appear once in this page when storage is unavailable.
-    }
-    navigationTip.hidden = false;
+  // True on a single experience board or process step (not a whole pavilion).
+  const onBoard = () => active.key === "about" && Boolean(active.wing) && active.item !== active.wing;
+
+  function updateGuide() {
+    const single = active.exhibit || onBoard() || (active.key === "knowledge" && active.explicit && Boolean(active.item));
+    const view = single ? "single" : active.key === "knowledge" ? "boards" :
+      active.wall || active.wing ? "pavilion" : "rooms";
+    guide.hidden = active.key === "lobby";
+    for (const node of guide.children) node.hidden = node.dataset.guideView !== view;
   }
 
   function parse(hash) {
@@ -103,7 +99,7 @@
     museum.dataset.active = active.key;
     updateInvite(active.key);
     actionsToggle.hidden = inLobby;
-    if (changedRoom || changedWorkView) updateNavigationTip(inLobby, active.exhibit);
+    updateGuide();
     if (changedRoom || changedWorkView) {
       const restoreToggle = !changedRoom && !inLobby && actions.contains(document.activeElement);
       setActionsExpanded(false);
@@ -151,6 +147,7 @@
     const index = order.indexOf(current);
     if (direction === "back") {
       if (active.exhibit) return "#work/" + active.wall;
+      if (onBoard()) return "#about/" + active.wing;
       return index < 0 ? "#lobby" : "#" + active.key;
     }
     const step = direction === "left" ? -1 : 1;
@@ -158,6 +155,13 @@
       const exhibits = active.items.filter(item => item.dataset.wall === active.wall && item.hasAttribute("data-exhibit"));
       const neighbor = exhibits[exhibits.findIndex(item => item.dataset.detail === active.item) + (rtl ? -step : step)];
       if (neighbor) return "#work/" + neighbor.dataset.detail;
+    }
+    if (onBoard()) {
+      // Step board by board in the order they stand; past the last one, move on to the neighbouring pavilion.
+      const boards = active.items.filter(item => item.dataset.detail.startsWith(active.wing + "/"));
+      if (rtl && active.wing === "experience") boards.reverse();
+      const neighbor = boards[boards.findIndex(item => item.dataset.detail === active.item) + step];
+      if (neighbor) return "#about/" + neighbor.dataset.detail;
     }
     const next = index < 0
       ? order[direction === "left" ? 0 : order.length - 1]
@@ -179,6 +183,7 @@
       const label = arrow.dataset.roomDirection === "back" && active.exhibit
         ? nav.dataset.wallBackLabel
         : exhibit?.textContent.trim() || wingLabels.get(target) ||
+          (onBoard() && museum.querySelector('a[data-route][href="' + target + '"]')?.textContent.trim()) ||
           (target === "#lobby" ? nav.dataset.lobbyLabel : nav.dataset.overviewLabel);
       arrow.href = target;
       arrow.setAttribute("aria-label", label);
@@ -245,16 +250,22 @@
     }
     if (event.button !== 0 || active.key === "lobby" || !museum.classList.contains("has-scene")) return;
     const onScreen = event.pointerType !== "mouse" && event.target.closest("[data-in-scene] .device-chassis");
-    if (event.target !== canvas && (!onScreen || event.target.closest("video, input"))) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, hash: location.hash };
+    // Fingers also swipe sideways on the text and empty space around the scene, where up and down still scrolls.
+    const aside = event.target !== canvas && !onScreen && event.pointerType === "touch" &&
+      (event.target === main || active.room.contains(event.target)) &&
+      !event.target.closest("a, button, input, video, summary, [data-in-scene]");
+    if (event.target !== canvas && !aside && (!onScreen || event.target.closest("video, input"))) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, hash: location.hash, aside };
   }, true);
   window.addEventListener("pointerup", event => {
     if (drag?.id !== event.pointerId) return;
     const dx = drag.x - event.clientX;
     const dy = drag.y - event.clientY;
     const sameView = drag.hash === location.hash;
+    const aside = drag.aside;
     drag = undefined;
     if (Math.max(Math.abs(dx), Math.abs(dy)) < gestureThreshold) return;
+    if (aside && Math.abs(dy) >= Math.abs(dx)) return;
     suppressSceneClick = true;
     if (sameView) followGesture(dx, dy);
   });
@@ -319,12 +330,22 @@
     } else if (!actionsToggle.hidden && !actions.hidden) {
       setActionsExpanded(false);
       actionsToggle.focus({ preventScroll: true });
-    } else if (!navigationTip.hidden && navigationTip.open) {
-      navigationTip.open = false;
+    } else if (active.key !== "lobby" && navigationTarget("back")) {
+      navigate(navigationTarget("back"));
     } else {
       return;
     }
     event.preventDefault();
+  });
+  document.addEventListener("keydown", event => {
+    const direction = { ArrowLeft: "left", ArrowRight: "right" }[event.key];
+    if (!direction || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (active.key === "lobby" || map.open || entryOpen() ||
+        event.target.closest?.("input, textarea, select, video, [data-in-scene], .museum-header")) return;
+    const target = navigationTarget(direction);
+    if (!target) return;
+    event.preventDefault();
+    navigate(target);
   });
   document.addEventListener("click", event => {
     if (map.open && !map.contains(event.target)) map.open = false;
@@ -409,7 +430,7 @@
       if (!tapHint.hidden && active.key !== "lobby") dismissTapHint();
       return;
     }
-    if (!phone.matches || entryOpen() || active.key !== "lobby" || !navigationTip.hidden || !invite.hidden) return;
+    if (!phone.matches || entryOpen() || active.key !== "lobby" || !invite.hidden) return;
     // Sit in the floor strip just above the floating panel, clear of the doors, nameplates and title.
     tapHint.style.insetBlockEnd = Math.ceil(innerHeight - actions.getBoundingClientRect().top + 6) + "px";
     tapHint.hidden = false;

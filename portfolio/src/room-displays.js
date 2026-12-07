@@ -33,8 +33,8 @@ export function addDisplayFace(parent, museum, display, width, height, depth, li
 
   function paint() {
     const background = context.createLinearGradient(0, 0, w, h);
-    background.addColorStop(0, light ? "#f6e1c0" : "#4e2338");
-    background.addColorStop(1, light ? "#d9b58b" : "#241322");
+    background.addColorStop(0, light ? "#fffaf0" : "#5a2a42");
+    background.addColorStop(1, light ? "#f6e3c2" : "#2c1829");
     context.fillStyle = background;
     context.fillRect(0, 0, w, h);
     context.strokeStyle = light ? "#9b6349" : "#be8e6c";
@@ -60,7 +60,7 @@ export function addDisplayFace(parent, museum, display, width, height, depth, li
     let y = (h - textHeight - pictureHeight - (pictureHeight ? 17 : 0)) / 2;
 
     context.font = titleFont;
-    context.fillStyle = light ? "#391b29" : "#ffebd2";
+    context.fillStyle = light ? "#2c0f1e" : "#ffebd2";
     for (const row of title) {
       context.direction = /[\u0600-\u08ff]/u.test(row) ? "rtl" : "ltr";
       context.fillText(row, w / 2, y + titleStep / 2, w - 110);
@@ -77,7 +77,7 @@ export function addDisplayFace(parent, museum, display, width, height, depth, li
       y += pictureHeight + 17;
     }
     context.font = bodyFont;
-    context.fillStyle = light ? "#542d39" : "#f4d4c6";
+    context.fillStyle = light ? "#431a29" : "#f4d4c6";
     for (const rows of body) {
       for (const row of rows) {
         context.direction = /[\u0600-\u08ff]/u.test(row) ? "rtl" : "ltr";

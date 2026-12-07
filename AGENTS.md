@@ -44,6 +44,7 @@ The wall and project slugs are shared between `project_gallery.py` and `project-
 - **Back to wall** exits exhibit focus, and **Room view** returns from a wall to the shared doorway view. Stand nameplates are 3D. Descriptions use clear space beside the exhibits or sit below the scene when the available gap is too narrow.
 - Keep the saved camera shots in `src/project-camera.js` when adjusting an unrelated part of the gallery. Tamassak, Luqata, and Majarat Noor have user-selected shots. Rehlati and UniBites use Majarat Noor’s camera profile, with extra framing to keep their nameplates visible. Camera tuning is disabled for visitors. For local tuning, enable `cameraPreviewEnabled`, rebuild, and use `?camera=1#work/luqata`, then disable it before shipping.
 - Use **لُقَطة** for Luqata and **يوني بايتس** for UniBites in Arabic. The whole site, Quick Mode and the museum scene included, uses Alyamama (self-hosted variable font, `--site-typeface` in `site.css`). Amiri remains only as a fallback in the museum display stack.
+- Inside the rooms a guide bar (`GUIDE` in `content.py`) tells visitors to tap and swipe. Keep it matching the real controls: sideways swipes (also on the space around the scene) and arrow keys step board by board and then to the next pavilion; a downward swipe or Escape goes back one level.
 - Keep the semantic routes and media controls usable with reduced motion and without WebGL.
 
 ## Quick checks

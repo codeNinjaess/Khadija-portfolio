@@ -15,7 +15,7 @@
   <title>Eng. Khadija Al-Ansari</title>
   <link rel="icon" href="../assets/logo-burgundy-300.webp" type="image/webp">
   <link rel="stylesheet" href="../assets/site.css?v=4">
-  <script>try{var k='portfolio-entry-chosen',s=localStorage;if(location.hash)s.setItem(k,'1');else if(s.getItem(k)===null)document.documentElement.classList.add('entry-open')}catch(e){}</script><link rel="stylesheet" href="../assets/museum.css?v=9"><link rel="stylesheet" href="../assets/project-gallery.css?v=5"><script defer src="../assets/museum.js?v=9"></script><script defer src="../assets/project-exhibit.js"></script><script defer src="../assets/museum-scene.js?v=5"></script>
+  <script>try{var k='portfolio-entry-chosen',s=localStorage;if(location.hash)s.setItem(k,'1');else if(s.getItem(k)===null)document.documentElement.classList.add('entry-open')}catch(e){}</script><link rel="stylesheet" href="../assets/museum.css?v=10"><link rel="stylesheet" href="../assets/project-gallery.css?v=5"><script defer src="../assets/museum.js?v=10"></script><script defer src="../assets/project-exhibit.js"></script><script defer src="../assets/museum-scene.js?v=6"></script>
 </head>
 <body>
 
@@ -61,10 +61,8 @@
     <a class="museum-cta museum-invite-link" data-mode-link="quick" href="quick/index.html">Open Quick view<span aria-hidden="true"> ↗</span></a>
     <button type="button" class="museum-invite-close" data-invite-dismiss aria-label="Close"><span aria-hidden="true">×</span></button>
   </aside>
-  <details class="museum-navigation-tip" data-navigation-tip open hidden>
-    <summary>Navigation help</summary>
-    <p>Tap a panel to open a project. Swipe sideways or use the arrows to move between projects and pavilions. Swipe vertically on the scene to go back.</p>
-  </details>
+  <!-- aria-hidden: touch and mouse instructions; assistive tech already has the labelled links and arrows. -->
+  <div class="museum-guide" data-guide aria-hidden="true" hidden><div data-guide-view="rooms" hidden><p class="guide-touch"><strong>Tap a pavilion to step closer</strong><span><i class="guide-swipe">↔</i> Swipe sideways between pavilions · down to go back</span></p><p class="guide-pointer">Click a pavilion to step closer · Arrow keys to move · Esc to go back</p></div><div data-guide-view="pavilion" hidden><p class="guide-touch"><strong>Tap a board or exhibit to read about it</strong><span><i class="guide-swipe">↔</i> Swipe sideways for the next pavilion · down to go back</span></p><p class="guide-pointer">Click a board or exhibit to read about it · Arrow keys to move · Esc to go back</p></div><div data-guide-view="boards" hidden><p class="guide-touch"><strong>Tap a board to read about it</strong><span><i class="guide-swipe">↔</i> Swipe sideways between boards · down to go back</span></p><p class="guide-pointer">Click a board to read about it · Arrow keys to move · Esc to go back</p></div><div data-guide-view="single" hidden><p class="guide-touch"><strong><i class="guide-swipe">↔</i> Swipe sideways for the next one</strong><span>Swipe down to go back</span></p><p class="guide-pointer">Arrow keys for the next one · Esc to go back</p></div></div>
   <main id="main" tabindex="-1" class="museum-main">
     <div class="museum-visual" aria-hidden="true"><div class="museum-haze"></div><canvas class="museum-canvas"></canvas></div>
     <section class="lobby" id="lobby" data-room="lobby" aria-labelledby="lobby-title">

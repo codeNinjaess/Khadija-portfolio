@@ -195,11 +195,11 @@ class Page:
             body = render_museum(self)
             enhancements = (
                 ENTRY_HEAD_SCRIPT +
-                f'<link rel="stylesheet" href="{self.asset("museum.css")}?v=9">'
+                f'<link rel="stylesheet" href="{self.asset("museum.css")}?v=10">'
                 f'<link rel="stylesheet" href="{self.asset("project-gallery.css")}?v=5">'
-                f'<script defer src="{self.asset("museum.js")}?v=9"></script>'
+                f'<script defer src="{self.asset("museum.js")}?v=10"></script>'
                 f'<script defer src="{self.asset("project-exhibit.js")}"></script>'
-                f'<script defer src="{self.asset("museum-scene.js")}?v=5"></script>'
+                f'<script defer src="{self.asset("museum-scene.js")}?v=6"></script>'
             )
         social_image = f"{BASE_URL}/assets/social-preview.jpg" if BASE_URL else self.asset("social-preview.jpg")
         return f"""<!doctype html>

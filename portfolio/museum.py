@@ -3,7 +3,7 @@ from html import escape
 from json import dumps
 from urllib.parse import quote
 
-from content import (DISPLAY_NAME, EMAIL, ENTRY, EXPERIENCE, MODE_MUSEUM, MODE_QUICK, OTHER_SIDE, PHASES,
+from content import (DISPLAY_NAME, EMAIL, ENTRY, EXPERIENCE, GUIDE, MODE_MUSEUM, MODE_QUICK, OTHER_SIDE, PHASES,
                      RECOGNITION, ROLE, TAP_HINT)
 from project_gallery import render_project_gallery
 
@@ -177,6 +177,13 @@ def render_museum(page):
 
     room_navigation = render_room_navigation(page)
     entry = render_entry(page, quick_url, switch, other)
+    arrow = '<i class="guide-swipe">↔</i> '
+    guide = "".join(
+        f'<div data-guide-view="{view}" hidden><p class="guide-touch">'
+        f'<strong>{arrow if view == "single" else ""}{t(*tap)}</strong>'
+        f'<span>{"" if view == "single" else arrow}{t(*swipe)}</span></p><p class="guide-pointer">{t(*pointer)}</p></div>'
+        for view, ((tap, swipe), pointer) in GUIDE.items()
+    )
     return f"""
 <a class="skip" href="#main">{t("انتقل إلى المحتوى", "Skip to content")}</a>
 <div class="museum" data-museum>
@@ -220,13 +227,8 @@ def render_museum(page):
     <a class="museum-cta museum-invite-link" data-mode-link="quick" href="{quick_url}">{t("افتح العرض السريع", "Open Quick view")}<span aria-hidden="true"> ↗</span></a>
     <button type="button" class="museum-invite-close" data-invite-dismiss aria-label="{t("إغلاق", "Close")}"><span aria-hidden="true">×</span></button>
   </aside>
-  <details class="museum-navigation-tip" data-navigation-tip open hidden>
-    <summary>{t("إرشادات التنقل", "Navigation help")}</summary>
-    <p>{t(
-        "انقر على لوحة لفتح المشروع. اسحب يمينًا أو يسارًا أو استخدم الأسهم للتنقل بين المشاريع والأجنحة. اسحب عموديًا على المشهد للعودة.",
-        "Tap a panel to open a project. Swipe sideways or use the arrows to move between projects and pavilions. Swipe vertically on the scene to go back.",
-    )}</p>
-  </details>
+  <!-- aria-hidden: touch and mouse instructions; assistive tech already has the labelled links and arrows. -->
+  <div class="museum-guide" data-guide aria-hidden="true" hidden>{guide}</div>
   <main id="main" tabindex="-1" class="museum-main">
     <div class="museum-visual" aria-hidden="true"><div class="museum-haze"></div><canvas class="museum-canvas"></canvas></div>
     <section class="lobby" id="lobby" data-room="lobby" aria-labelledby="lobby-title">

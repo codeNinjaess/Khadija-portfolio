@@ -46,6 +46,10 @@ MAJARAT_CREDITS = (
     "الفريق: خديجة الأنصاري، جود الشهري، فاطمة مقلد، نوف الكثيري، زينة عنبر. الإشراف: د. منيرة الدليمي.",
     "Team: Khadija Al-Ansari, Jood Al-Shehri, Fatema Maklad, Zinah Anbar and Nouf Alkathiri. Supervisor: Dr. Monira Aldelaimi.",
 )
+LUQATA_CREDITS = (
+    "الفريق: خديجة الأنصاري، فاطمة مقلد، رنا الخريجي، أسماء الأمير، نوف الكثيري، جود الشهري.",
+    "Team: Khadija Al-Ansari, Fatema Maklad, Rana Alkhuraiji, Asma Alameer, Nouf Alkathiri and Jood Al-Shehri.",
+)
 LUQATA_CONTRIBUTION = [
     ("بنيت شاشة الإبلاغ عن المفقودات ليصف المستخدمون ما فقدوه ويرفقوا صورة. وأضفت مرشحات تتيح تضييق منشورات المفقودات والموجودات دون التمرير عبر الموجز بالكامل.",
      "I built the lost-item reporting screen so users could describe what they lost and attach a photo. I also added filters so users could narrow down lost and found posts without scrolling through the entire feed."),
@@ -95,6 +99,7 @@ PROJECTS = [
         "summary": ("تطبيق جوال يربط بلاغات الفقد والعثور باستخدام التعرف على الصور لاقتراح مطابقات محتملة.", "A mobile app that connects lost and found reports, using image recognition to suggest possible matches."),
         "tags": ["Flutter", "Image recognition"],
         "flow": [("بلاغ", "Report"), ("مطابقة", "Match"), ("مطالبة", "Claim")],
+        "credits": LUQATA_CREDITS,
         "details": [
             ("يصعب على من فقد غرضًا معرفة ما إذا كان شخص آخر قد عثر عليه، خصوصًا إذا اختلف وصف الغرض بين البلاغين.", "Someone who lost an item may struggle to find the corresponding report, especially when the two people describe the same item differently."),
             ("من فقد غرضًا ومن عثر على غرض ويريد إعادته.", "People who have lost an item and people who have found one."),
@@ -152,3 +157,19 @@ ENTRY = {
     "suggested": ("مقترح لجهازك", "Suggested for your device"),
 }
 TAP_HINT = ("اضغط حيث تريد الذهاب", "Tap where you want to go")
+
+# Always-visible instructions inside the 3D rooms: (touch lines, mouse and keyboard line) per kind of view.
+GUIDE = {
+    "rooms": ((("اضغط على جناح للاقتراب", "Tap a pavilion to step closer"),
+               ("اسحب جانبًا للتنقل بين الأجنحة · للأسفل للعودة", "Swipe sideways between pavilions · down to go back")),
+              ("انقر على جناح للاقتراب · تنقّل بأسهم لوحة المفاتيح · Esc للعودة", "Click a pavilion to step closer · Arrow keys to move · Esc to go back")),
+    "pavilion": ((("اضغط على لوحة أو معروض لقراءة التفاصيل", "Tap a board or exhibit to read about it"),
+                  ("اسحب جانبًا للجناح التالي · للأسفل للعودة", "Swipe sideways for the next pavilion · down to go back")),
+                 ("انقر على لوحة أو معروض لقراءة التفاصيل · تنقّل بأسهم لوحة المفاتيح · Esc للعودة", "Click a board or exhibit to read about it · Arrow keys to move · Esc to go back")),
+    "boards": ((("اضغط على لوحة لقراءة التفاصيل", "Tap a board to read about it"),
+                ("اسحب جانبًا للتنقل بين اللوحات · للأسفل للعودة", "Swipe sideways between boards · down to go back")),
+               ("انقر على لوحة لقراءة التفاصيل · تنقّل بأسهم لوحة المفاتيح · Esc للعودة", "Click a board to read about it · Arrow keys to move · Esc to go back")),
+    "single": ((("اسحب جانبًا للمعروض التالي", "Swipe sideways for the next one"),
+                ("اسحب للأسفل للعودة", "Swipe down to go back")),
+               ("تنقّل بأسهم لوحة المفاتيح · Esc للعودة", "Arrow keys for the next one · Esc to go back")),
+}
