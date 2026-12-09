@@ -136,6 +136,28 @@ EXPERIENCE = [
      ("ساهمت في تصميم وتطوير موقع رَواء عثمان لمشروع بئر عثمان، باستخدام Figma للتصميم وWordPress للتطوير. قارنت أدوات البناء، وبحثت في تاريخ البئر، وأعددت مسودة متطلبات وواجهات لصفحات الموقع. درست أفكار المساعد الذكي والجولة بزاوية ٣٦٠° ضمن التصور الأولي.", AREES_SUMMARY_EN))
 ]
 
+# A written recommendation, shown in Quick Mode with the Naseej entry. The words are the recommender's own,
+# so the quote stays in English on both pages.
+RECOMMENDATION = {
+    "author": ("د. جمانة الصبحي", "Jumana Alsubhi"),
+    "initials": ("ج", "JA"),
+    "title": ("مستشارة ذكاء اصطناعي وباحثة", "AI Consultant and Researcher"),
+    "url": "https://www.linkedin.com/in/jumana-alsubhi/",
+    "date": ("٩ ديسمبر ٢٠٢٦", "December 9, 2026"),
+    "relation": ("إشراف مباشر", "Direct supervisor"),
+    "label": ("توصية", "Recommendation"),
+    "brief": ("حصلت على توصية من د. جمانة الصبحي، مشرفتي في نسيج، تشير إلى قدراتي البحثية وخبرتي التقنية والتزامي بالمواعيد ومهارات التواصل والعرض.",
+              "Recommended by Jumana Alsubhi, who directly supervised my training at Naseej, for research capability, technical expertise, punctuality, and communication and presentation skills."),
+    "quote": (
+        "It was a pleasure supervising Khadija during her training at Naseej Innovation Lab, where she demonstrated exceptional research capabilities and technical expertise across multiple projects.",
+        "She consistently stood out for her professionalism, punctuality, productivity, and excellent communication and presentation skills. Her proactive mindset, initiative, and effective time management enabled her to deliver high-quality work on time.",
+        "I highly recommend Khadija and am confident that her expertise, dedication, and strong work ethic will make her a valuable asset to any organization.",
+    ),
+    "link": ("عرض التوصية على LinkedIn", "View on LinkedIn"),
+    "read": ("اقرأ التوصية كاملة", "Read the full recommendation"),
+    "tab": ("التوصيات", "Recommendations"),
+}
+
 RECOGNITION = [
     (("جامعة الملك سعود", "King Saud University"), ("بكالوريوس هندسة البرمجيات مع مرتبة الشرف · ٢٠٢٦", "BSc in Software Engineering with honors · 2026"), None),
     *STORY_AWARDS,

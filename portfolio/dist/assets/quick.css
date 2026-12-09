@@ -925,6 +925,104 @@ html.quick-project-open { overflow: hidden; }
 .quick-timeline-toggle:hover .quick-timeline-role { color: var(--quick-accent); }
 .quick-timeline-body p { max-inline-size: 67ch; margin-block-start: .6rem; color: var(--quick-muted); }
 
+/* Credentials: the recommendation is an entry like the courses and honors; it opens the full letter in a popup. */
+.quick-recommendation-entry { max-inline-size: 36rem; }
+.quick-recommendation-open {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  inline-size: 100%;
+  min-block-size: 4rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--quick-border);
+  border-radius: .5rem;
+  background: var(--quick-card);
+  color: var(--quick-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.quick-recommendation-open:hover { border-color: var(--quick-accent); box-shadow: 0 .5rem 1.25rem #27091d14; }
+.quick-recommendation-open:hover h4 { color: var(--quick-accent); }
+.quick-recommendation-open .quick-recommendation-from { flex: 1; }
+.quick-recommendation-from { display: grid; gap: .1rem; min-inline-size: 0; line-height: 1.35; text-align: start; }
+.quick-recommendation-from h4, .quick-recommendation-from strong { margin: 0; font-size: 1.125rem; font-weight: 650; }
+.quick-recommendation-from span { color: var(--quick-muted); font-size: .875rem; }
+.quick-recommendation-seal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 3rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--quick-deep);
+  color: var(--quick-on-dark);
+  box-shadow: 0 0 0 3px var(--quick-card), 0 0 0 4px var(--quick-accent);
+  font: 700 1rem/1 Georgia, "Times New Roman", serif;
+}
+html[dir="rtl"] .quick-recommendation-seal { font-family: inherit; font-size: 1.2rem; }
+.quick-recommendation-dialog:not([open]) { display: none; }
+.quick-recommendation-dialog {
+  inline-size: min(calc(100% - 2rem), 42rem);
+  max-inline-size: 100%;
+  max-block-size: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--quick-border);
+  border-radius: 1.35rem;
+  background: var(--quick-card);
+  color: var(--quick-ink);
+  box-shadow: 0 1rem 3rem #15071077;
+  overscroll-behavior: contain;
+}
+.quick-recommendation-dialog::backdrop { background: #200b19b8; }
+html.quick-recommendation-open body { overflow: hidden; }
+.quick-recommendation { margin: 0; padding: clamp(1rem, 4vw, 1.75rem); color: var(--quick-ink); }
+.quick-recommendation-label {
+  margin: 0 0 .75rem;
+  color: var(--quick-accent);
+  font-size: .8125rem;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.quick-recommendation blockquote { margin: 0; padding: 0; text-align: left; }
+.quick-recommendation blockquote p {
+  max-inline-size: 62ch;
+  margin: 0 0 .85rem;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+.quick-recommendation blockquote p:first-child { font-weight: 600; }
+.quick-recommendation blockquote p:last-child { margin-block-end: 0; }
+.quick-recommendation-sign {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-block-start: 1.1rem;
+  padding-block-start: 1rem;
+  border-block-start: 1px dashed var(--quick-border);
+}
+.quick-recommendation-sign .quick-recommendation-from { flex: 1 1 12rem; }
+.quick-recommendation-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--quick-target);
+  color: var(--quick-accent);
+  font-size: .9375rem;
+  font-weight: 650;
+  text-underline-offset: .2em;
+}
+.quick-recommendation-jump {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--quick-target);
+  color: var(--quick-accent);
+  font-weight: 650;
+  text-underline-offset: .2em;
+}
+
 /* Skills: tools that open the projects using them. */
 .quick-skill-hint { display: inline-block; margin-block-start: 1rem; padding: .5rem .85rem; border-radius: .35rem; background: var(--quick-tint); color: var(--quick-muted); font-size: .875rem; }
 .quick-skill-tools .quick-tags li:has(button) { padding: 0; background: transparent; }

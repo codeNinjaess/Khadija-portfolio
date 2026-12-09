@@ -470,3 +470,31 @@
   }
   trackModes("quick");
 })();
+
+(() => {
+  const opener = document.querySelector("[data-recommendation-open]");
+  const dialog = document.querySelector("[data-recommendation-dialog]");
+  if (!opener || !dialog) return;
+  const root = document.documentElement;
+  const native = typeof dialog.showModal === "function";
+  (document.querySelector(".quick-page") || document.body).append(dialog);
+  function open() {
+    if (native) dialog.showModal(); else dialog.setAttribute("open", "");
+    root.classList.add("quick-recommendation-open");
+    dialog.scrollTop = 0;
+  }
+  function close() {
+    if (native) dialog.close(); else dialog.removeAttribute("open");
+    root.classList.remove("quick-recommendation-open");
+    opener.focus({ preventScroll: true });
+  }
+  opener.addEventListener("click", open);
+  dialog.querySelector("[data-recommendation-close]").addEventListener("click", close);
+  dialog.addEventListener("cancel", event => { event.preventDefault(); close(); });
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) close();
+  });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && dialog.open) close(); });
+})();

@@ -3,7 +3,7 @@ import re
 from html import escape
 from urllib.parse import quote
 
-from content import (COMPLETED_COURSES, DISPLAY_NAME, EMAIL, EXPERIENCE, GITHUB, LINKEDIN, NASEEJ_EVENTS, OTHER_SIDE, PAPER,
+from content import (RECOMMENDATION, COMPLETED_COURSES, DISPLAY_NAME, EMAIL, EXPERIENCE, GITHUB, LINKEDIN, NASEEJ_EVENTS, OTHER_SIDE, PAPER,
                      PHASES, RECOGNITION)
 from museum import BRANCHES, PROCESS_DISPLAYS
 from project_gallery import EXHIBITS, LOCKED, RESOURCES, WALLS, asset_list, cover_for, local_asset
@@ -228,6 +228,38 @@ def naseej_events(page):
             f'<ul>{"".join(items)}</ul></div>')
 
 
+# One word for the section holding the courses, honors and recommendations.
+CREDENTIALS = ("الشهادات", "Credentials")
+
+
+def recommendation(page):
+    """The supervisor's recommendation: an entry card that opens the full letter in a popup. The quote keeps its original English."""
+    t, copy = page.t, page.copy
+    r = RECOMMENDATION
+    paragraphs = "".join(f"<p>{escape(text)}</p>" for text in r["quote"])
+    name, title, seal = t(*r["author"]), t(*r["title"]), t(*r["initials"])
+    meta = f'{t(*r["relation"])} · {t(*r["date"])}'
+    return f"""<div class="quick-recommendation-entry">
+  <button type="button" class="quick-recommendation-open" data-recommendation-open aria-haspopup="dialog" aria-label="{escape(t(*r["read"]))}: {name}">
+    <span class="quick-recommendation-seal" aria-hidden="true">{seal}</span>
+    <span class="quick-recommendation-from"><h4>{name}</h4><span>{title}</span><span>{meta}</span></span>
+    <span class="quick-honor-icon" aria-hidden="true"></span>
+  </button>
+  <dialog class="quick-recommendation-dialog" data-recommendation-dialog aria-label="{escape(t(*r["label"]))}">
+    <div class="quick-project-dialog-toolbar"><button type="button" class="quick-project-close" data-recommendation-close><span aria-hidden="true">×</span>{t("إغلاق", "Close")}</button></div>
+    <figure class="quick-recommendation">
+      <p class="quick-recommendation-label">{copy(r["label"])}</p>
+      <blockquote lang="en" dir="ltr" cite="{r["url"]}">{paragraphs}</blockquote>
+      <figcaption class="quick-recommendation-sign">
+        <span class="quick-recommendation-seal" aria-hidden="true">{seal}</span>
+        <span class="quick-recommendation-from"><strong>{name}</strong><span>{title}</span><span>{meta}</span></span>
+        <a class="quick-recommendation-link" href="{r["url"]}" target="_blank" rel="noopener noreferrer">{copy(r["link"])}<span aria-hidden="true"> ↗</span></a>
+      </figcaption>
+    </figure>
+  </dialog>
+</div>"""
+
+
 def timeline(page):
     t, copy = page.t, page.copy
     degree_name, degree_summary, _ = RECOGNITION[0]
@@ -237,8 +269,11 @@ def timeline(page):
     items.append(((degree[0][0], degree[1][0]), degree_name, (degree[0][1], degree[1][1]), None))
     entries = []
     for index, (role, organization, date, summary) in enumerate(items, 1):
-        events = naseej_events(page) if organization[1] == "Naseej AI Lab" else ""
-        body = f'<div class="quick-timeline-body" id="timeline-{index}" data-timeline-body><p>{copy(summary)}</p>{events}</div>' if summary else ""
+        naseej = organization[1] == "Naseej AI Lab"
+        events = naseej_events(page) if naseej else ""
+        letter = (f'<p>{copy(RECOMMENDATION["brief"])}</p>'
+                  f'<a class="quick-recommendation-jump" href="#training-recommendations">{copy(RECOMMENDATION["read"])}</a>') if naseej else ""
+        body = f'<div class="quick-timeline-body" id="timeline-{index}" data-timeline-body><p>{copy(summary)}</p>{letter}{events}</div>' if summary else ""
         entries.append(f"""<li class="quick-timeline-item">
   {org_logo(page, organization)}<p class="quick-job-date">{copy(date)}</p>
   <h4 data-timeline-heading><span class="quick-timeline-role">{copy(role)}</span><span class="quick-job-organization">{copy(organization)}</span></h4>{body}
@@ -398,7 +433,7 @@ def render_quick(page):
 def render_quick_body(page):
     t, copy = page.t, page.copy
     sections = (
-        ("about", ("عني", "About")), ("training", ("الدورات والتكريمات", "Courses & honors")),
+        ("about", ("عني", "About")), ("training", CREDENTIALS),
         ("experience", ("التعليم والخبرات", "Education & experience")), ("work", ("المشاريع", "Projects")),
         ("skills", ("المهارات", "Skills")), ("contact", ("تواصل", "Contact")),
     )
@@ -476,10 +511,11 @@ def render_quick_body(page):
     {other_side(page)}
     <section class="quick-section quick-tint" id="training" aria-labelledby="quick-training">
       <div class="quick-wrap">
-        <h2 id="quick-training">{t("الدورات والتكريمات", "Courses & honors")}</h2>
-        <div class="quick-training">{switcher(page, t("الدورات والتكريمات", "Courses & honors"), (
+        <h2 id="quick-training">{copy(CREDENTIALS)}</h2>
+        <div class="quick-training">{switcher(page, copy(CREDENTIALS), (
             ("training-courses", ("الدورات", "Courses"), f'<ul class="quick-courses">{courses}</ul>'),
             ("training-honors", ("التكريمات", "Honors"), honors(page)),
+            ("training-recommendations", RECOMMENDATION["tab"], recommendation(page)),
         ))}</div>
       </div>
     </section>
